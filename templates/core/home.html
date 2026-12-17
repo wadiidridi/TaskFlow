@@ -1,0 +1,249 @@
+{% extends "base_app.html" %}
+
+{% block title %}Tableau de bord - TaskFlow{% endblock %}
+
+{% block content %}
+<!-- Welcome Header -->
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+        <h1 style="font-size: 1.75rem; margin-bottom: 0.25rem;">Bonjour, {{ user.get_full_name|default:user.email }} 👋</h1>
+        <p class="text-muted mb-0">Voici votre espace de travail TaskFlow.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'projects:create' %}" class="btn btn-gradient px-4 py-2">
+            <i class="bi bi-plus-lg me-2"></i>Nouveau projet
+        </a>
+        <a href="{% url 'tasks:create' %}" class="btn btn-outline-gradient px-4 py-2">
+            <i class="bi bi-plus-lg me-2"></i>Nouvelle tâche
+        </a>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-5">
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card hover-lift">
+            <div class="stat-icon blue"><i class="bi bi-folder"></i></div>
+            <div class="stat-value">{{ total_projects }}</div>
+            <div class="stat-label">Projets actifs</div>
+            <div class="stat-change positive"><i class="bi bi-check-circle me-1"></i> {{ completed_projects }} terminés</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card hover-lift">
+            <div class="stat-icon green"><i class="bi bi-check2"></i></div>
+            <div class="stat-value">{{ done_tasks }}</div>
+            <div class="stat-label">Tâches terminées</div>
+            <div class="stat-change positive"><i class="bi bi-arrow-up me-1"></i> sur {{ total_tasks }} au total</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card hover-lift">
+            <div class="stat-icon purple"><i class="bi bi-clock"></i></div>
+            <div class="stat-value">{{ in_progress_tasks }}</div>
+            <div class="stat-label">En cours</div>
+            <div class="stat-change"><span class="text-muted">{{ todo_tasks }} à faire · {{ review_tasks }} en révision</span></div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card hover-lift">
+            <div class="stat-icon red"><i class="bi bi-exclamation-triangle"></i></div>
+            <div class="stat-value">{{ overdue_tasks }}</div>
+            <div class="stat-label">En retard</div>
+            <div class="stat-change {% if overdue_tasks > 0 %}negative{% else %}positive{% endif %}">
+                {% if overdue_tasks > 0 %}<i class="bi bi-exclamation-circle me-1"></i> À traiter en priorité
+                {% else %}<i class="bi bi-check-circle me-1"></i> Tout est à jour{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content Grid -->
+<div class="row g-4">
+    <!-- Charts -->
+    <div class="col-lg-8">
+        <div class="card-modern h-100">
+            <div class="card-header-modern">
+                <h5>Répartition des tâches</h5>
+            </div>
+            <div class="card-body-modern">
+                <canvas id="tasksChart" style="max-height: 300px;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="col-lg-4">
+        <div class="card-modern h-100">
+            <div class="card-header-modern">
+                <h5>Activité récente</h5>
+            </div>
+            <div class="card-body-modern p-0">
+                <div class="list-group list-group-flush">
+                    {% for activity in recent_activities %}
+                    <div class="list-group-item border-0 p-3 d-flex align-items-center">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; background: rgba(99, 102, 241, 0.1); color: var(--indigo); flex-shrink: 0;">
+                            <i class="bi bi-{% if 'TASK' in activity.action %}check2{% elif 'PROJECT' in activity.action %}folder{% else %}person-plus{% endif %}"></i>
+                        </div>
+                        <div>
+                            <div class="fw-semibold small">{{ activity.get_action_display }}</div>
+                            <div class="text-muted" style="font-size: 0.85rem;">{{ activity.object_repr|default:"-" }}</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">{{ activity.timestamp|timesince }} ago</div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="list-group-item border-0 p-4 text-center text-muted">
+                        <i class="bi bi-inbox d-block mb-2" style="font-size: 2rem; opacity: 0.4;"></i>
+                        Aucune activité pour le moment
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- My Tasks -->
+<div class="row g-4 mt-1">
+    <div class="col-lg-7">
+        <div class="card-modern">
+            <div class="card-header-modern d-flex justify-content-between align-items-center">
+                <h5>Mes tâches en attente</h5>
+                <a href="{% url 'tasks:list' %}" class="btn btn-sm btn-outline-primary">Voir tout</a>
+            </div>
+            <div class="card-body-modern p-0">
+                <div class="table-responsive">
+                    <table class="table-modern mb-0">
+                        <thead>
+                            <tr>
+                                <th>Tâche</th>
+                                <th>Projet</th>
+                                <th>Statut</th>
+                                <th>Échéance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for task in my_tasks %}
+                            <tr>
+                                <td><a href="{% url 'tasks:detail' task.pk %}" class="fw-semibold text-decoration-none">{{ task.title }}</a></td>
+                                <td>{{ task.project.name }}</td>
+                                <td><span class="status-badge status-{{ task.status|lower }}">{{ task.get_status_display }}</span></td>
+                                <td>
+                                    {% if task.is_overdue %}
+                                    <span class="text-danger fw-semibold">{{ task.due_date|date:"d/m" }}</span>
+                                    {% else %}
+                                    {{ task.due_date|date:"d/m"|default:"-" }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-4">
+                                <i class="bi bi-check2-circle d-block mb-2" style="font-size: 2rem; opacity: 0.4;"></i>
+                                Aucune tâche en attente 🎉
+                            </td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Projects -->
+    <div class="col-lg-5">
+        <div class="card-modern">
+            <div class="card-header-modern d-flex justify-content-between align-items-center">
+                <h5>Projets récents</h5>
+                <a href="{% url 'projects:list' %}" class="btn btn-sm btn-outline-primary">Voir tout</a>
+            </div>
+            <div class="card-body-modern p-0">
+                <div class="list-group list-group-flush">
+                    {% for project in recent_projects %}
+                    <a href="{% url 'projects:detail' project.pk %}" class="list-group-item list-group-item-action border-0 p-3 d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-semibold">{{ project.name }}</div>
+                            <small class="text-muted">{{ project.progress }}% terminé</small>
+                        </div>
+                        <span class="status-badge {% if project.status == 'ACTIVE' %}status-done{% elif project.status == 'PLANNING' %}status-in_progress{% elif project.status == 'COMPLETED' %}status-todo{% else %}status-in_review{% endif %}">
+                            {{ project.get_status_display }}
+                        </span>
+                    </a>
+                    {% empty %}
+                    <div class="list-group-item border-0 p-4 text-center text-muted">
+                        <i class="bi bi-folder d-block mb-2" style="font-size: 2rem; opacity: 0.4;"></i>
+                        Aucun projet pour le moment
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-4 mt-1 mb-4">
+    <div class="col-md-3">
+        <a href="{% url 'tasks:board' %}" class="card-modern text-decoration-none d-block p-4 text-center hover-lift">
+            <i class="bi bi-kanban fs-2 mb-2 d-block" style="color: var(--indigo);"></i>
+            <h6 class="fw-bold mb-1" style="color: var(--navy);">Kanban</h6>
+            <span class="text-muted small">Tableau des tâches</span>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="{% url 'projects:list' %}" class="card-modern text-decoration-none d-block p-4 text-center hover-lift">
+            <i class="bi bi-folder fs-2 mb-2 d-block" style="color: var(--cyan);"></i>
+            <h6 class="fw-bold mb-1" style="color: var(--navy);">Projets</h6>
+            <span class="text-muted small">Gérer vos projets</span>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="{% url 'teams:list' %}" class="card-modern text-decoration-none d-block p-4 text-center hover-lift">
+            <i class="bi bi-people fs-2 mb-2 d-block" style="color: var(--purple);"></i>
+            <h6 class="fw-bold mb-1" style="color: var(--navy);">Équipes</h6>
+            <span class="text-muted small">Collaborer en équipe</span>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="{% url 'agenda:index' %}" class="card-modern text-decoration-none d-block p-4 text-center hover-lift">
+            <i class="bi bi-calendar fs-2 mb-2 d-block" style="color: var(--pink);"></i>
+            <h6 class="fw-bold mb-1" style="color: var(--navy);">Calendrier</h6>
+            <span class="text-muted small">Échéances et jalons</span>
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Chart: Tâches par statut (vraies données)
+    const ctx = document.getElementById('tasksChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['À faire', 'En cours', 'En révision', 'Terminé'],
+            datasets: [{
+                data: [{{ chart_todo }}, {{ chart_in_progress }}, {{ chart_in_review }}, {{ chart_done }}],
+                backgroundColor: ['#94a3b8', '#6366f1', '#f59e0b', '#10b981'],
+                borderWidth: 0,
+                hoverOffset: 8,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { usePointStyle: true, padding: 20 }
+                }
+            },
+            cutout: '65%',
+        }
+    });
+
+    // Sidebar toggle mobile
+    document.getElementById('sidebarToggle')?.addEventListener('click', function() {
+        document.getElementById('sidebar').classList.toggle('show');
+    });
+</script>
+{% endblock %}

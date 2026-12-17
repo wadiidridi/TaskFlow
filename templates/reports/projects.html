@@ -1,0 +1,75 @@
+{% extends "base_app.html" %}
+
+{% block title %}Rapport projets - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+        <nav><ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Tableau de bord</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'reports:index' %}">Rapports</a></li>
+            <li class="breadcrumb-item active">Projets</li>
+        </ol></nav>
+        <h2 style="font-size: 1.5rem;"><i class="bi bi-folder2-open me-2" style="color: var(--cyan);"></i>Progression des projets</h2>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'reports:export_excel' %}" class="btn btn-gradient"><i class="bi bi-file-earmark-excel me-2"></i>Excel</a>
+        <a href="{% url 'reports:export_pdf' %}" class="btn btn-outline-gradient"><i class="bi bi-file-earmark-pdf me-2"></i>PDF</a>
+    </div>
+</div>
+
+<div class="card-modern">
+    <div class="card-body-modern p-0">
+        <div class="table-responsive">
+            <table class="table-modern mb-0">
+                <thead>
+                    <tr>
+                        <th>Projet</th>
+                        <th>Chef de projet</th>
+                        <th>Statut</th>
+                        <th style="min-width: 200px;">Progression</th>
+                        <th>Tâches</th>
+                        <th>Échéance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'projects:detail' row.project.pk %}" class="fw-semibold text-decoration-none">{{ row.project.name }}</a>
+                        </td>
+                        <td>{{ row.project.project_manager.get_full_name|default:"-" }}</td>
+                        <td>
+                            <span class="status-badge status-{% if row.project.status == 'ACTIVE' %}in_progress{% elif row.project.status == 'COMPLETED' %}done{% elif row.project.status == 'ON_HOLD' %}in_review{% else %}todo{% endif %}">
+                                {{ row.project.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="progress flex-grow-1" style="height: 8px; border-radius: 4px;">
+                                    <div class="progress-bar" style="width: {{ row.project.progress }}%; background: linear-gradient(90deg, var(--indigo), var(--cyan)); border-radius: 4px;"></div>
+                                </div>
+                                <small class="fw-semibold" style="min-width: 38px; text-align: right;">{{ row.project.progress }}%</small>
+                            </div>
+                        </td>
+                        <td>{{ row.done_tasks }} / {{ row.total_tasks }}</td>
+                        <td>
+                            {% if row.project.is_overdue %}
+                            <span class="text-danger fw-semibold">{{ row.project.deadline|date:"d/m/Y" }}</span>
+                            {% else %}
+                            {{ row.project.deadline|date:"d/m/Y"|default:"-" }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center py-5 text-muted">
+                        <i class="bi bi-folder d-block mb-2" style="font-size: 2.5rem; opacity: 0.35;"></i>
+                        Aucun projet à afficher
+                    </td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

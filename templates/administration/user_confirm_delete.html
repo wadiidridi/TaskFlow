@@ -1,0 +1,46 @@
+{% extends "base_app.html" %}
+
+{% block title %}Supprimer un utilisateur - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+        <nav><ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Tableau de bord</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'administration:dashboard' %}">Administration</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'administration:users' %}">Utilisateurs</a></li>
+            <li class="breadcrumb-item active">Supprimer</li>
+        </ol></nav>
+        <h2 style="font-size: 1.5rem;"><i class="bi bi-person-x me-2" style="color: #ef4444;"></i>Supprimer un utilisateur</h2>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+        <div class="card-modern">
+            <div class="card-body-modern text-center p-4">
+                <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px; background: linear-gradient(135deg, #ef4444, #f97316); color: white; font-size: 1.6rem;">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+                <h4 class="fw-bold mb-2" style="color: var(--navy);">Supprimer {{ target.email }} ?</h4>
+                <p class="text-muted mb-1">
+                    Rôle : <span class="status-badge {% if target.role == 'ADMIN' %}status-in_progress{% elif target.role == 'PM' %}status-todo{% else %}status-done{% endif %}">{{ target.get_role_display }}</span>
+                </p>
+                <p class="text-muted small mb-4">
+                    Cette action est <strong>définitive</strong> : l'utilisateur ne pourra plus se connecter
+                    et ses données associées pourront être orphelines.
+                </p>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex gap-2 justify-content-center">
+                        <button type="submit" class="btn px-4 py-2" style="background: linear-gradient(135deg, #ef4444, #dc2626); color: white; border: none;">
+                            <i class="bi bi-trash me-2"></i>Supprimer définitivement
+                        </button>
+                        <a href="{% url 'administration:users' %}" class="btn btn-outline-secondary px-4 py-2">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

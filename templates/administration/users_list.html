@@ -1,0 +1,126 @@
+{% extends "base_app.html" %}
+
+{% block title %}Utilisateurs - Administration - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+        <nav><ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Tableau de bord</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'administration:dashboard' %}">Administration</a></li>
+            <li class="breadcrumb-item active">Utilisateurs</li>
+        </ol></nav>
+        <h2 style="font-size: 1.5rem;"><i class="bi bi-people me-2" style="color: var(--indigo);"></i>Utilisateurs <span class="text-muted" style="font-size: 1rem;">({{ total_users }})</span></h2>
+    </div>
+    <a href="{% url 'administration:user_create' %}" class="btn btn-gradient px-4 py-3">
+        <i class="bi bi-plus-lg me-2"></i>Nouvel utilisateur
+    </a>
+</div>
+
+<!-- Filtres -->
+<div class="card-modern mb-4">
+    <div class="card-body-modern">
+        <form class="row g-3 align-items-end" method="get">
+            <div class="col-md-5">
+                <label class="form-label small fw-semibold">Rechercher</label>
+                <input type="text" name="q" class="form-control" value="{{ query }}" placeholder="Email, nom d'utilisateur ou nom...">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Rôle</label>
+                <select name="role" class="form-select">
+                    <option value="">Tous les rôles</option>
+                    {% for v, l in roles %}
+                    <option value="{{ v }}" {% if role_filter == v %}selected{% endif %}>{{ l }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button class="btn btn-gradient flex-grow-1"><i class="bi bi-funnel me-1"></i>Filtrer</button>
+                <a href="{% url 'administration:users' %}" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tableau -->
+<div class="card-modern">
+    <div class="card-body-modern">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr class="small text-muted">
+                        <th>UTILISATEUR</th>
+                        <th>NOM D'UTILISATEUR</th>
+                        <th>RÔLE</th>
+                        <th>STATUT</th>
+                        <th>CRÉÉ LE</th>
+                        <th class="text-end">ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in page_obj %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 34px; height: 34px; background: linear-gradient(135deg, var(--indigo), var(--indigo-dark)); color: white; font-size: 0.75rem; font-weight: 700;">
+                                    {{ u.first_name|slice:":1"|upper }}{{ u.last_name|slice:":1"|upper }}
+                                </div>
+                                <div>
+                                    <div class="fw-semibold">{{ u.get_full_name|default:u.username }}</div>
+                                    <small class="text-muted">{{ u.email }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td><small>{{ u.username }}</small></td>
+                        <td>
+                            <span class="status-badge {% if u.role == 'ADMIN' %}status-in_progress{% elif u.role == 'PM' %}status-todo{% else %}status-done{% endif %}">{{ u.get_role_display }}</span>
+                        </td>
+                        <td>
+                            {% if u.is_active %}
+                            <span class="status-badge status-done">Actif</span>
+                            {% else %}
+                            <span class="status-badge status-in_review">Inactif</span>
+                            {% endif %}
+                        </td>
+                        <td><small class="text-muted">{{ u.date_joined|date:"d/m/Y" }}</small></td>
+                        <td class="text-end">
+                            <a href="{% url 'administration:user_edit' u.pk %}" class="btn btn-sm btn-outline-primary me-1" title="Modifier">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            {% if u.pk != request.user.pk %}
+                            <a href="{% url 'administration:user_delete' u.pk %}" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-5">
+                            <i class="bi bi-people d-block mb-2" style="font-size: 2rem;"></i>
+                            Aucun utilisateur trouvé
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav aria-label="Pagination" class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if role_filter %}&role={{ role_filter }}{% endif %}">Précédent</a></li>
+        {% endif %}
+        {% for num in page_obj.paginator.page_range %}
+        <li class="page-item {% if page_obj.number == num %}active{% endif %}"><a class="page-link" href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}{% if role_filter %}&role={{ role_filter }}{% endif %}">{{ num }}</a></li>
+        {% endfor %}
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if role_filter %}&role={{ role_filter }}{% endif %}">Suivant</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

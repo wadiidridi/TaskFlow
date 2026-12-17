@@ -1,0 +1,143 @@
+{% extends "base_app.html" %}
+
+{% block title %}Rapport tâches - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+        <nav><ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Tableau de bord</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'reports:index' %}">Rapports</a></li>
+            <li class="breadcrumb-item active">Tâches</li>
+        </ol></nav>
+        <h2 style="font-size: 1.5rem;"><i class="bi bi-list-check me-2" style="color: var(--indigo);"></i>Rapport des tâches</h2>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'reports:export_excel' %}" class="btn btn-gradient"><i class="bi bi-file-earmark-excel me-2"></i>Excel</a>
+        <a href="{% url 'reports:export_pdf' %}" class="btn btn-outline-gradient"><i class="bi bi-file-earmark-pdf me-2"></i>PDF</a>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card hover-lift">
+            <div class="stat-icon red"><i class="bi bi-alarm"></i></div>
+            <div class="stat-value">{{ overdue_count }}</div>
+            <div class="stat-label">En retard</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card hover-lift">
+            <div class="stat-icon blue"><i class="bi bi-clock-history"></i></div>
+            <div class="stat-value">{{ total_est|floatformat:0 }}h</div>
+            <div class="stat-label">Heures estimées</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card hover-lift">
+            <div class="stat-icon purple"><i class="bi bi-stopwatch"></i></div>
+            <div class="stat-value">{{ total_act|floatformat:0 }}h</div>
+            <div class="stat-label">Heures réelles</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card hover-lift">
+            <div class="stat-icon green"><i class="bi bi-pie-chart"></i></div>
+            <div class="stat-value">{{ tasks_by_status.DONE|default:0 }}</div>
+            <div class="stat-label">Terminées</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Répartition statuts -->
+    <div class="col-lg-5">
+        <div class="card-modern h-100">
+            <div class="card-header-modern"><h5>Répartition par statut</h5></div>
+            <div class="card-body-modern p-0">
+                <div class="list-group list-group-flush">
+                    {% for status, count in tasks_by_status.items %}
+                    <div class="list-group-item border-0 px-4 py-3 d-flex justify-content-between align-items-center">
+                        <span class="status-badge status-{{ status|lower }}">
+                            {% if status == 'TODO' %}À faire{% elif status == 'IN_PROGRESS' %}En cours{% elif status == 'IN_REVIEW' %}En révision{% else %}Terminé{% endif %}
+                        </span>
+                        <span class="fw-bold">{{ count }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Répartition priorités -->
+    <div class="col-lg-7">
+        <div class="card-modern h-100">
+            <div class="card-header-modern"><h5>Répartition par priorité</h5></div>
+            <div class="card-body-modern">
+                {% for priority, count in tasks_by_priority.items %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="fw-semibold">
+                            {% if priority == 'LOW' %}Basse{% elif priority == 'MEDIUM' %}Moyenne{% elif priority == 'HIGH' %}Haute{% else %}Critique{% endif %}
+                        </span>
+                        <span class="text-muted">{{ count }} tâche{{ count|pluralize }}</span>
+                    </div>
+                    <div class="progress" style="height: 8px; border-radius: 4px;">
+                        <div class="progress-bar" style="width: {% widthratio count total_tasks 100 %}%; border-radius: 4px; background: {% if priority == 'LOW' %}#10b981{% elif priority == 'MEDIUM' %}#6366f1{% elif priority == 'HIGH' %}#f97316{% else %}#ef4444{% endif %};"></div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center mb-0">Aucune tâche</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Liste des tâches -->
+<div class="card-modern">
+    <div class="card-header-modern"><h5>Détail des tâches ({{ tasks|length }} premières)</h5></div>
+    <div class="card-body-modern p-0">
+        <div class="table-responsive">
+            <table class="table-modern mb-0">
+                <thead>
+                    <tr>
+                        <th>Tâche</th>
+                        <th>Projet</th>
+                        <th>Assigné à</th>
+                        <th>Statut</th>
+                        <th>Priorité</th>
+                        <th>Échéance</th>
+                        <th>Heures</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for task in tasks %}
+                    <tr>
+                        <td><a href="{% url 'tasks:detail' task.pk %}" class="fw-semibold text-decoration-none">{{ task.title }}</a></td>
+                        <td>{{ task.project.name }}</td>
+                        <td>{{ task.assigned_to.get_full_name|default:"Non assigné" }}</td>
+                        <td><span class="status-badge status-{{ task.status|lower }}">{{ task.get_status_display }}</span></td>
+                        <td><span class="priority-badge priority-{{ task.priority|lower }}">{{ task.get_priority_display }}</span></td>
+                        <td>
+                            {% if task.is_overdue %}
+                            <span class="text-danger fw-semibold">{{ task.due_date|date:"d/m" }}</span>
+                            {% else %}
+                            {{ task.due_date|date:"d/m"|default:"-" }}
+                            {% endif %}
+                        </td>
+                        <td><small>{{ task.actual_hours|default:0 }} / {{ task.estimated_hours|default:0 }}h</small></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center py-5 text-muted">
+                        <i class="bi bi-inbox d-block mb-2" style="font-size: 2.5rem; opacity: 0.35;"></i>
+                        Aucune tâche
+                    </td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

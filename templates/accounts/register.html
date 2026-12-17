@@ -1,0 +1,222 @@
+{% extends "base_public.html" %}
+
+{% block title %}Créer un compte - TaskFlow{% endblock %}
+{% block body_class %}auth-page-full{% endblock %}
+
+{% block content %}
+<div class="auth-split">
+    <!-- Panneau vitrine -->
+    <aside class="auth-showcase">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="auth-showcase-inner">
+            <div class="brand-row"><i class="bi bi-layout-sidebar"></i> TaskFlow</div>
+            <h2>Le gestionnaire de projets <span>qui simplifie votre travail</span></h2>
+            <p class="lead-text">Planifiez, suivez et livrez vos projets avec votre équipe — au même endroit.</p>
+
+            <div class="auth-feature">
+                <div class="feature-icon"><i class="bi bi-kanban"></i></div>
+                <div>
+                    <div class="feature-title">Tableau Kanban interactif</div>
+                    <div class="feature-desc">Glissez-déposez vos tâches pour changer leur statut en un clic.</div>
+                </div>
+            </div>
+            <div class="auth-feature">
+                <div class="feature-icon"><i class="bi bi-people"></i></div>
+                <div>
+                    <div class="feature-title">Collaboration en équipe</div>
+                    <div class="feature-desc">Projets, équipes, commentaires et notifications au même endroit.</div>
+                </div>
+            </div>
+            <div class="auth-feature">
+                <div class="feature-icon"><i class="bi bi-graph-up"></i></div>
+                <div>
+                    <div class="feature-title">Rapports & exports</div>
+                    <div class="feature-desc">Statistiques en temps réel, exports Excel et PDF en un clic.</div>
+                </div>
+            </div>
+
+            <div class="footer-note">TaskFlow — plateforme de gestion de projets style Trello / Asana.</div>
+        </div>
+    </aside>
+
+    <!-- Formulaire -->
+    <div class="auth-panel">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">
+                    <i class="bi bi-layout-sidebar"></i>
+                    <span>TaskFlow</span>
+                </div>
+                <h1 class="auth-title">Créer un compte</h1>
+                <p class="auth-subtitle">Commencez en quelques secondes, gratuitement</p>
+            </div>
+
+            <div class="auth-body">
+                {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    <!-- Identité -->
+                    <div class="row g-3 mb-1">
+                        <div class="col-6">
+                            <label class="form-label" for="{{ form.first_name.id_for_label }}">
+                                <i class="bi bi-person label-icon"></i>Prénom
+                            </label>
+                            {{ form.first_name }}
+                            {% if form.first_name.errors %}<div class="text-danger small mt-1">{{ form.first_name.errors|first }}</div>{% endif %}
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="{{ form.last_name.id_for_label }}">
+                                <i class="bi bi-person label-icon"></i>Nom
+                            </label>
+                            {{ form.last_name }}
+                            {% if form.last_name.errors %}<div class="text-danger small mt-1">{{ form.last_name.errors|first }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.email.id_for_label }}">
+                            <i class="bi bi-envelope label-icon"></i>Email
+                        </label>
+                        {{ form.email }}
+                        {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors|first }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.username.id_for_label }}">
+                            <i class="bi bi-at label-icon"></i>Nom d'utilisateur
+                        </label>
+                        {{ form.username }}
+                        {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors|first }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.role.id_for_label }}">
+                            <i class="bi bi-badge label-icon"></i>Votre rôle
+                        </label>
+                        {{ form.role }}
+                        {% if form.role.errors %}<div class="text-danger small mt-1">{{ form.role.errors|first }}</div>{% endif %}
+                    </div>
+
+                    <!-- Mot de passe -->
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.password1.id_for_label }}">
+                            <i class="bi bi-lock label-icon"></i>Mot de passe
+                        </label>
+                        <div class="pw-wrap">
+                            {{ form.password1 }}
+                            <button type="button" class="pw-toggle" data-target="{{ form.password1.id_for_label }}" title="Afficher / masquer">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        {% if form.password1.errors %}<div class="text-danger small mt-1">{{ form.password1.errors|first }}</div>{% endif %}
+                        <div class="pw-strength" id="pwStrength" style="display: none;">
+                            <div class="pw-strength-bars">
+                                <span></span><span></span><span></span><span></span>
+                            </div>
+                            <div class="pw-strength-label" id="pwStrengthLabel"></div>
+                        </div>
+                        {% if form.password1.help_text %}
+                        <ul class="pw-rules">{{ form.password1.help_text|safe }}</ul>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.password2.id_for_label }}">
+                            <i class="bi bi-lock-fill label-icon"></i>Confirmer le mot de passe
+                        </label>
+                        <div class="pw-wrap">
+                            {{ form.password2 }}
+                            <button type="button" class="pw-toggle" data-target="{{ form.password2.id_for_label }}" title="Afficher / masquer">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        {% if form.password2.errors %}<div class="text-danger small mt-1">{{ form.password2.errors|first }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label" for="{{ form.profile_picture.id_for_label }}">
+                            <i class="bi bi-camera label-icon"></i>Photo de profil <span class="text-muted fw-normal">(optionnel)</span>
+                        </label>
+                        {{ form.profile_picture }}
+                        {% if form.profile_picture.errors %}<div class="text-danger small mt-1">{{ form.profile_picture.errors|first }}</div>{% endif %}
+                    </div>
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger py-2 small">{{ form.non_field_errors|first }}</div>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-gradient w-100 py-3">
+                        <i class="bi bi-person-plus me-2"></i>Créer le compte
+                    </button>
+                </form>
+            </div>
+
+            <div class="auth-footer">
+                <p class="auth-footer-text">
+                    Déjà inscrit ?
+                    <a href="{% url 'accounts:login' %}" class="auth-footer-link">Se connecter</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Afficher / masquer les mots de passe
+    document.querySelectorAll('.pw-toggle').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var input = document.getElementById(btn.dataset.target);
+            if (!input) return;
+            var icon = btn.querySelector('i');
+            var showing = input.type === 'text';
+            input.type = showing ? 'password' : 'text';
+            icon.className = showing ? 'bi bi-eye' : 'bi bi-eye-slash';
+        });
+    });
+
+    // Indicateur de robustesse (réel : longueur, casse, chiffres, symboles)
+    var pwInput = document.getElementById('{{ form.password1.id_for_label }}');
+    var strengthBox = document.getElementById('pwStrength');
+    var label = document.getElementById('pwStrengthLabel');
+    if (pwInput && strengthBox) {
+        var bars = strengthBox.querySelectorAll('.pw-strength-bars span');
+        var levels = [
+            { text: 'Très faible', cls: 'weak', color: '#ef4444' },
+            { text: 'Faible', cls: 'weak', color: '#ef4444' },
+            { text: 'Moyen', cls: 'medium', color: '#f59e0b' },
+            { text: 'Bon', cls: 'medium', color: '#f59e0b' },
+            { text: 'Excellent', cls: 'strong', color: '#10b981' },
+        ];
+        pwInput.addEventListener('input', function() {
+            var pw = pwInput.value;
+            if (!pw) { strengthBox.style.display = 'none'; return; }
+            strengthBox.style.display = 'block';
+            var score = 0;
+            if (pw.length >= 8) score++;
+            if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score++;
+            if (/\d/.test(pw)) score++;
+            if (/[^A-Za-z0-9]/.test(pw)) score++;
+            var level = levels[score];
+            bars.forEach(function(bar, i) {
+                bar.style.background = i < score ? level.color : 'var(--gray-200)';
+            });
+            label.textContent = 'Robustesse : ' + level.text;
+            label.className = 'pw-strength-label ' + level.cls;
+        });
+    }
+});
+</script>
+{% endblock %}

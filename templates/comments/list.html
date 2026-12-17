@@ -1,0 +1,22 @@
+{% extends "base_app.html" %}
+
+{% block title %}Commentaires - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2>Commentaires</h2>
+    </div>
+</div>
+{% for comment in comments %}
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <h6 class="card-title">{{ comment.task.title }}</h6>
+        <p>{{ comment.content }}</p>
+        <small class="text-muted">Par {{ comment.author.email }} le {{ comment.created_date }}</small>
+    </div>
+</div>
+{% empty %}
+<div class="alert alert-info">Aucun commentaire.</div>
+{% endfor %}
+{% endblock %}

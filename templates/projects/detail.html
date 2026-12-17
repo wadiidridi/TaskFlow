@@ -1,0 +1,230 @@
+{% extends "base_app.html" %}
+
+{% block title %}{{ project.name }} - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+        <nav><ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Tableau de bord</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'projects:list' %}">Projets</a></li>
+            <li class="breadcrumb-item active">{{ project.name }}</li>
+        </ol></nav>
+        <h2 style="font-size: 1.5rem;"><i class="bi bi-folder me-2" style="color: var(--indigo);"></i>{{ project.name }}</h2>
+        <p class="text-muted mb-0">{{ project.description|default:"Aucune description" }}</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="{% url 'projects:list' %}" class="btn btn-outline-secondary px-3 py-2">
+            <i class="bi bi-arrow-left me-1"></i>Retour
+        </a>
+        {% if can_manage %}
+        <a href="{% url 'projects:edit' project.pk %}" class="btn btn-outline-primary px-3 py-2">
+            <i class="bi bi-pencil me-1"></i>Modifier
+        </a>
+        <a href="{% url 'projects:add_member' project.pk %}" class="btn btn-gradient px-4 py-2">
+            <i class="bi bi-person-plus me-1"></i>+ Membre
+        </a>
+        {% if can_delete %}
+        <a href="{% url 'projects:delete' project.pk %}" class="btn btn-outline-danger px-3 py-2">
+            <i class="bi bi-trash me-1"></i>Supprimer
+        </a>
+        {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+<!-- Badges d'état -->
+<div class="d-flex gap-2 mb-4 flex-wrap">
+    <span class="status-badge status-{% if project.status == 'ACTIVE' %}in_progress{% elif project.status == 'PLANNING' %}todo{% elif project.status == 'COMPLETED' %}done{% elif project.status == 'ON_HOLD' %}in_review{% else %}todo{% endif %}">
+        {{ project.get_status_display }}
+    </span>
+    <span class="priority-badge priority-{{ project.priority|lower }}">{{ project.get_priority_display }}</span>
+    {% if project.is_overdue %}
+    <span class="status-badge status-overdue"><i class="bi bi-exclamation-triangle me-1"></i>En retard</span>
+    {% elif project.deadline %}
+    <span class="status-badge status-todo"><i class="bi bi-calendar3 me-1"></i>Échéance : {{ project.deadline|date:"d/m/Y" }}</span>
+    {% endif %}
+    <span class="status-badge status-in_progress"><i class="bi bi-graph-up-arrow me-1"></i>Progression : {{ progress }}%</span>
+    {% if project.team %}
+    <span class="status-badge status-todo"><i class="bi bi-people me-1"></i>{{ project.team.name }}</span>
+    {% endif %}
+</div>
+
+<!-- Statistiques -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="card-modern h-100">
+            <div class="card-body-modern d-flex align-items-center gap-3">
+                <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 46px; height: 46px; background: linear-gradient(135deg, var(--indigo), var(--indigo-dark)); color: white; font-size: 1.2rem;">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div>
+                    <div style="font-size: 1.5rem; font-weight: 800; color: var(--navy);">{{ project.member_count }}</div>
+                    <small class="text-muted fw-semibold">Membre{{ project.member_count|pluralize }}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card-modern h-100">
+            <div class="card-body-modern d-flex align-items-center gap-3">
+                <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 46px; height: 46px; background: linear-gradient(135deg, var(--cyan), var(--indigo)); color: white; font-size: 1.2rem;">
+                    <i class="bi bi-check2-square"></i>
+                </div>
+                <div>
+                    <div style="font-size: 1.5rem; font-weight: 800; color: var(--navy);">{{ done_count }}<span class="text-muted" style="font-size: 1rem;"> / {{ task_count }}</span></div>
+                    <small class="text-muted fw-semibold">Tâches terminées</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card-modern h-100">
+            <div class="card-body-modern">
+                <div class="d-flex justify-content-between small mb-1">
+                    <span class="text-muted fw-semibold">Progression</span>
+                    <span class="fw-bold" style="color: var(--navy);">{{ progress }}%</span>
+                </div>
+                <div class="progress mb-2" style="height: 8px; border-radius: 4px;">
+                    <div class="progress-bar" style="width: {{ progress }}%; background: linear-gradient(90deg, var(--indigo), var(--cyan)); border-radius: 4px;"></div>
+                </div>
+                <small class="text-muted">{% if overdue_tasks %}<span class="text-danger fw-semibold">{{ overdue_tasks|length }} en retard</span>{% else %}Aucune tâche en retard{% endif %}</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card-modern h-100">
+            <div class="card-body-modern d-flex align-items-center gap-3">
+                {% if project.project_manager %}
+                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 46px; height: 46px; background: linear-gradient(135deg, var(--indigo), var(--indigo-dark)); color: white; font-weight: 700;">
+                    {{ project.project_manager.first_name|slice:":1" }}{{ project.project_manager.last_name|slice:":1" }}
+                </div>
+                <div class="flex-grow-1">
+                    <div class="fw-bold small" style="color: var(--navy);">{{ project.project_manager.get_full_name|default:project.project_manager.email }}</div>
+                    <small class="text-muted">Chef de projet</small>
+                </div>
+                {% else %}
+                <div>
+                    <div class="fw-bold" style="color: var(--navy);">Sans chef de projet</div>
+                    <small class="text-muted">Aucun PM défini</small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Membres -->
+    <div class="col-lg-6">
+        <div class="card-modern h-100">
+            <div class="card-body-modern">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0" style="color: var(--navy);"><i class="bi bi-person-badge me-2" style="color: var(--indigo);"></i>Membres <span class="text-muted">({{ project.member_count }})</span></h5>
+                    {% if can_manage %}
+                    <a href="{% url 'projects:add_member' project.pk %}" class="btn btn-sm btn-gradient">
+                        <i class="bi bi-person-plus me-1"></i>Ajouter
+                    </a>
+                    {% endif %}
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr class="small text-muted">
+                                <th>UTILISATEUR</th>
+                                <th>RÔLE</th>
+                                {% if can_manage %}<th class="text-end">ACTIONS</th>{% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for membership in memberships %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 34px; height: 34px; background: linear-gradient(135deg, var(--indigo), var(--indigo-dark)); color: white; font-size: 0.75rem; font-weight: 700;">
+                                            {{ membership.user.first_name|slice:":1"|upper }}{{ membership.user.last_name|slice:":1"|upper }}
+                                        </div>
+                                        <div>
+                                            <div class="fw-semibold">{{ membership.user.get_full_name|default:membership.user.username }}</div>
+                                            <small class="text-muted">{{ membership.user.email }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if membership.role == 'MANAGER' %}
+                                    <span class="status-badge status-in_progress"><i class="bi bi-star-fill me-1"></i>{{ membership.get_role_display }}</span>
+                                    {% else %}
+                                    <span class="status-badge status-todo">{{ membership.get_role_display }}</span>
+                                    {% endif %}
+                                </td>
+                                {% if can_manage %}
+                                <td class="text-end">
+                                    {% if membership.role != 'MANAGER' %}
+                                    <form method="post" action="{% url 'projects:remove_member' project.pk membership.user.pk %}" class="d-inline" onsubmit="return confirm('Retirer ce membre ?')">
+                                        {% csrf_token %}
+                                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-person-dash me-1"></i>Retirer</button>
+                                    </form>
+                                    {% else %}
+                                    <small class="text-muted fst-italic">Chef de projet</small>
+                                    {% endif %}
+                                </td>
+                                {% endif %}
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3" class="text-center text-muted py-4">Aucun membre</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tâches -->
+    <div class="col-lg-6">
+        <div class="card-modern h-100">
+            <div class="card-body-modern">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0" style="color: var(--navy);"><i class="bi bi-check2-square me-2" style="color: var(--cyan);"></i>Tâches <span class="text-muted">({{ task_count }})</span></h5>
+                    <a href="{% url 'tasks:list' %}?project={{ project.pk }}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-list-task me-1"></i>Voir toutes
+                    </a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr class="small text-muted">
+                                <th>TÂCHE</th>
+                                <th>STATUT</th>
+                                <th>ÉCHÉANCE</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for task in tasks %}
+                            <tr style="cursor: pointer;" onclick="location.href='{% url 'tasks:detail' task.pk %}'">
+                                <td>
+                                    <div class="fw-semibold">{{ task.title }}</div>
+                                    <small class="text-muted">{% if task.assigned_to %}{{ task.assigned_to.get_full_name }}{% else %}Non assignée{% endif %}</small>
+                                </td>
+                                <td><span class="status-badge status-{{ task.status|lower }}">{{ task.get_status_display }}</span></td>
+                                <td>
+                                    {% if task.due_date %}
+                                    <small class="{% if task.is_overdue %}text-danger fw-semibold{% else %}text-muted{% endif %}">
+                                        <i class="bi bi-calendar3 me-1"></i>{{ task.due_date|date:"d/m/Y" }}
+                                    </small>
+                                    {% else %}
+                                    <small class="text-muted">—</small>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3" class="text-center text-muted py-4">Aucune tâche</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

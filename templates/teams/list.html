@@ -1,0 +1,109 @@
+{% extends "base_app.html" %}
+
+{% block title %}Équipes - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+        <nav><ol class="breadcrumb mb-2"><li class="breadcrumb-item"><a href="{% url 'core:home' %}">Tableau de bord</a></li><li class="breadcrumb-item active">Équipes</li></ol></nav>
+        <h2 style="font-size: 1.5rem;"><i class="bi bi-people me-2" style="color: var(--purple);"></i>Équipes</h2>
+        <p class="text-muted mb-0">Gérez vos équipes et leurs membres</p>
+    </div>
+    <a href="{% url 'teams:create' %}" class="btn btn-gradient px-4 py-3">
+        <i class="bi bi-plus-lg me-2"></i>Nouvelle équipe
+    </a>
+</div>
+
+<!-- Recherche -->
+<div class="card-modern mb-4">
+    <div class="card-body-modern">
+        <form class="row g-3 align-items-end" method="get">
+            <div class="col-md-8">
+                <label class="form-label small fw-semibold">Rechercher une équipe</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input class="form-control border-start-0" type="search" name="q" placeholder="Nom, description, chef d'équipe..." value="{{ query }}">
+                </div>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button class="btn btn-gradient flex-grow-1"><i class="bi bi-funnel me-1"></i>Rechercher</button>
+                <a href="{% url 'teams:list' %}" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Grille d'équipes -->
+<div class="row g-4">
+    {% for team in teams %}
+    <div class="col-md-6 col-xl-4">
+        <div class="card-modern h-100 hover-lift" style="cursor: pointer;" onclick="location.href='{% url 'teams:detail' team.pk %}'">
+            <div class="card-body-modern">
+                <!-- En-tête avec avatar d'équipe -->
+                <div class="d-flex align-items-center mb-3">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center me-3" style="width: 52px; height: 52px; background: linear-gradient(135deg, var(--purple), var(--indigo)); flex-shrink: 0;">
+                        <i class="bi bi-people-fill text-white fs-4"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h5 class="fw-bold mb-0" style="color: var(--navy);">{{ team.name }}</h5>
+                        <small class="text-muted">Créée le {{ team.created_date|date:"d/m/Y" }}</small>
+                    </div>
+                </div>
+
+                <p class="text-muted small mb-3">{{ team.description|default:"Aucune description"|truncatechars:100 }}</p>
+
+                <!-- Chef d'équipe -->
+                <div class="d-flex align-items-center mb-3 p-2 rounded-3" style="background: var(--gray-100);">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px; background: linear-gradient(135deg, var(--cyan), var(--indigo)); color: white; font-size: 0.75rem; font-weight: 700; flex-shrink: 0;">
+                        {% if team.team_leader %}{{ team.team_leader.first_name|slice:":1" }}{{ team.team_leader.last_name|slice:":1" }}{% else %}?{% endif %}
+                    </div>
+                    <div>
+                        <div class="fw-semibold small" style="line-height: 1.2;">{{ team.team_leader.get_full_name|default:"Sans leader" }}</div>
+                        <small class="text-muted" style="font-size: 0.72rem;">Chef d'équipe</small>
+                    </div>
+                    <span class="badge rounded-pill ms-auto" style="background: rgba(139, 92, 246, 0.15); color: var(--purple); font-weight: 600;">
+                        <i class="bi bi-person-badge me-1"></i>{{ team.member_count }} membre{{ team.member_count|pluralize }}
+                    </span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <a href="{% url 'teams:detail' team.pk %}" class="btn btn-sm btn-gradient flex-grow-1">
+                        <i class="bi bi-box-arrow-right me-1"></i>Voir l'équipe
+                    </a>
+                    <a href="{% url 'teams:edit' team.pk %}" class="btn btn-sm btn-outline-gradient">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="empty-state">
+            <i class="bi bi-people"></i>
+            <h3>Aucune équipe pour le moment</h3>
+            <p>Créez une équipe pour collaborer sur vos projets.</p>
+            <a href="{% url 'teams:create' %}" class="btn btn-gradient px-4 py-2">
+                <i class="bi bi-plus-lg me-2"></i>Créer une équipe
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav aria-label="Pagination" class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">Précédent</a></li>
+        {% endif %}
+        {% for num in page_obj.paginator.page_range %}
+        <li class="page-item {% if page_obj.number == num %}active{% endif %}"><a class="page-link" href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}">{{ num }}</a></li>
+        {% endfor %}
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}">Suivant</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

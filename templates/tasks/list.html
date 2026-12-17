@@ -1,0 +1,150 @@
+{% extends "base_app.html" %}
+
+{% block title %}Tâches - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Tableau de bord</a></li>
+                <li class="breadcrumb-item active">Tâches</li>
+            </ol>
+        </nav>
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2><i class="bi bi-list-task me-2 text-indigo"></i>Tâches</h2>
+            </div>
+            <a href="{% url 'tasks:create' %}" class="btn btn-gradient px-4 py-3">
+                <i class="bi bi-plus-lg me-2"></i>Nouvelle tâche
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card-modern">
+            <div class="card-body-modern p-0">
+                <form class="p-4 border-bottom" method="get">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label small">Rechercher</label>
+                            <input type="text" name="q" class="form-control" value="{{ query }}" placeholder="Titre, description...">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small">Statut</label>
+                            <select name="status" class="form-select">
+                                <option value="">Tous</option>
+                                {% for s in Task.Status.choices %}
+                                <option value="{{ s.0 }}" {% if status_filter == s.0 %}selected{% endif %}>{{ s.1 }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small">Priorité</label>
+                            <select name="priority" class="form-select">
+                                <option value="">Toutes</option>
+                                {% for p in Task.Priority.choices %}
+                                <option value="{{ p.0 }}" {% if priority_filter == p.0 %}selected{% endif %}>{{ p.1 }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Projet</label>
+                            <select name="project" class="form-select">
+                                <option value="">Tous</option>
+                                {% for p in projects %}
+                                <option value="{{ p.pk }}" {% if project_filter|stringformat:"s" == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-grid">
+                            <button class="btn btn-gradient">Filtrer</button>
+                        </div>
+                    </div>
+                </form>
+                <div class="table-responsive">
+                    <table class="table-modern mb-0">
+                        <thead>
+                            <tr>
+                                <th>Titre</th>
+                                <th>Projet</th>
+                                <th>Assigné à</th>
+                                <th>Statut</th>
+                                <th>Priorité</th>
+                                <th>Échéance</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for task in tasks %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'tasks:detail' task.pk %}" class="fw-semibold">{{ task.title }}</a>
+                                </td>
+                                <td>{{ task.project.name }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 28px; height: 28px; background: linear-gradient(135deg, var(--indigo), var(--indigo-dark)); color: white; font-size: 0.65rem; font-weight: 700; flex-shrink: 0;">
+                                            {% if task.assigned_to %}{{ task.assigned_to.first_name|slice:":1" }}{{ task.assigned_to.last_name|slice:":1" }}{% else %}<i class="bi bi-person"></i>{% endif %}
+                                        </div>
+                                        <span class="small">{{ task.assigned_to.get_full_name|default:"Non assigné" }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-{{ task.status|lower }}">
+                                        {{ task.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="priority-badge priority-{{ task.priority|lower }}">
+                                        {{ task.get_priority_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if task.due_date %}
+                                        {% if task.is_overdue %}
+                                        <span class="text-danger fw-semibold"><i class="bi bi-exclamation-circle me-1"></i>{{ task.due_date|date:"d/m/Y" }}</span>
+                                        {% else %}
+                                        {{ task.due_date|date:"d/m/Y" }}
+                                        {% endif %}
+                                    {% else %}-{% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'tasks:detail' task.pk %}" class="btn btn-sm btn-outline-primary">Voir</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <i class="bi bi-inbox d-block mb-2" style="font-size: 2.5rem; opacity: 0.35;"></i>
+                                    <span class="fw-semibold d-block">Aucune tâche trouvée</span>
+                                    <small class="text-muted">Modifiez vos filtres ou créez une nouvelle tâche.</small>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav aria-label="Pagination" class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Précédent</a></li>
+        {% endif %}
+        {% for num in page_obj.paginator.page_range %}
+        <li class="page-item {% if page_obj.number == num %}active{% endif %}"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+        {% endfor %}
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Suivant</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

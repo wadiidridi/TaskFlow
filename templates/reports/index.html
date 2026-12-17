@@ -1,0 +1,152 @@
+{% extends "base_app.html" %}
+
+{% block title %}Rapports - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+        <nav><ol class="breadcrumb mb-2"><li class="breadcrumb-item"><a href="{% url 'core:home' %}">Tableau de bord</a></li><li class="breadcrumb-item active">Rapports</li></ol></nav>
+        <h2 style="font-size: 1.5rem;"><i class="bi bi-graph-up me-2" style="color: var(--indigo);"></i>Rapports</h2>
+        <p class="text-muted mb-0">Statistiques réelles et exports de vos données</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'reports:export_excel' %}" class="btn btn-gradient px-4 py-3">
+            <i class="bi bi-file-earmark-excel me-2"></i>Export Excel
+        </a>
+        <a href="{% url 'reports:export_pdf' %}" class="btn btn-outline-gradient px-4 py-3">
+            <i class="bi bi-file-earmark-pdf me-2"></i>Export PDF
+        </a>
+    </div>
+</div>
+
+<!-- KPIs -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card hover-lift">
+            <div class="stat-icon blue"><i class="bi bi-folder"></i></div>
+            <div class="stat-value">{{ total_projects }}</div>
+            <div class="stat-label">Projets suivis</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card hover-lift">
+            <div class="stat-icon green"><i class="bi bi-check2-circle"></i></div>
+            <div class="stat-value">{{ completion_rate }}%</div>
+            <div class="stat-label">Taux de complétion</div>
+            <div class="stat-change positive">{{ done_tasks }} / {{ total_tasks }} tâches</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card hover-lift">
+            <div class="stat-icon purple"><i class="bi bi-hourglass-split"></i></div>
+            <div class="stat-value">{{ total_hours|floatformat:0 }}h</div>
+            <div class="stat-label">Heures estimées</div>
+            <div class="stat-change"><span class="text-muted">{{ actual_hours|floatformat:0 }}h réelles</span></div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card hover-lift">
+            <div class="stat-icon red"><i class="bi bi-exclamation-triangle"></i></div>
+            <div class="stat-value">{{ overdue_tasks }}</div>
+            <div class="stat-label">Tâches en retard</div>
+        </div>
+    </div>
+</div>
+
+<!-- Graphiques -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card-modern h-100">
+            <div class="card-header-modern"><h5>Tâches par statut</h5></div>
+            <div class="card-body-modern">
+                <canvas id="statusChart" style="max-height: 280px;"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card-modern h-100">
+            <div class="card-header-modern"><h5>Projets par statut</h5></div>
+            <div class="card-body-modern">
+                <canvas id="projectsChart" style="max-height: 280px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Rapports détaillés -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <a href="{% url 'reports:projects' %}" class="card-modern text-decoration-none d-block p-4 h-100 hover-lift">
+            <i class="bi bi-folder2-open fs-2 mb-2 d-block" style="color: var(--cyan);"></i>
+            <h6 class="fw-bold mb-1" style="color: var(--navy);">Progression des projets</h6>
+            <span class="text-muted small">Avancement détaillé, tâches par projet</span>
+            <div class="text-indigo small fw-semibold mt-2">Voir le rapport →</div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="{% url 'reports:tasks' %}" class="card-modern text-decoration-none d-block p-4 h-100 hover-lift">
+            <i class="bi bi-list-check fs-2 mb-2 d-block" style="color: var(--indigo);"></i>
+            <h6 class="fw-bold mb-1" style="color: var(--navy);">Tâches par statut</h6>
+            <span class="text-muted small">Répartition, priorités, heures, retards</span>
+            <div class="text-indigo small fw-semibold mt-2">Voir le rapport →</div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <div class="card-modern p-4 h-100">
+            <i class="bi bi-download fs-2 mb-2 d-block" style="color: var(--purple);"></i>
+            <h6 class="fw-bold mb-1" style="color: var(--navy);">Exporter les données</h6>
+            <span class="text-muted small">Feuilles Projets, Tâches et Résumé</span>
+            <div class="d-flex gap-2 mt-3">
+                <a href="{% url 'reports:export_excel' %}" class="btn btn-sm btn-gradient flex-grow-1">Excel</a>
+                <a href="{% url 'reports:export_pdf' %}" class="btn btn-sm btn-outline-gradient flex-grow-1">PDF</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    new Chart(document.getElementById('statusChart').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: ['À faire', 'En cours', 'En révision', 'Terminé'],
+            datasets: [{
+                data: {{ chart_tasks_status|safe }},
+                backgroundColor: ['#94a3b8', '#6366f1', '#f59e0b', '#10b981'],
+                borderWidth: 0,
+                hoverOffset: 8,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20 } } },
+            cutout: '65%',
+        }
+    });
+
+    new Chart(document.getElementById('projectsChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: ['Planification', 'Actif', 'En pause', 'Terminé', 'Annulé'],
+            datasets: [{
+                label: 'Projets',
+                data: {{ chart_projects_status|safe }},
+                backgroundColor: ['#94a3b8', '#6366f1', '#f59e0b', '#10b981', '#ef4444'],
+                borderRadius: 8,
+                maxBarThickness: 48,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#F1F5F9' } },
+                x: { grid: { display: false } },
+            }
+        }
+    });
+</script>
+{% endblock %}

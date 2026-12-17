@@ -1,0 +1,128 @@
+{% extends "base_public.html" %}
+
+{% block title %}Connexion - TaskFlow{% endblock %}
+{% block body_class %}auth-page-full{% endblock %}
+
+{% block content %}
+<div class="auth-split">
+    <!-- Panneau vitrine -->
+    <aside class="auth-showcase">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="auth-showcase-inner">
+            <div class="brand-row"><i class="bi bi-layout-sidebar"></i> TaskFlow</div>
+            <h2>Bon retour parmi nous <span>!</span></h2>
+            <p class="lead-text">Connectez-vous pour retrouver vos projets, votre Kanban et vos équipes.</p>
+
+            <div class="auth-feature">
+                <div class="feature-icon"><i class="bi bi-check2-circle"></i></div>
+                <div>
+                    <div class="feature-title">Vos tâches à jour</div>
+                    <div class="feature-desc">Le tableau Kanban conserve l'état exact de chaque tâche.</div>
+                </div>
+            </div>
+            <div class="auth-feature">
+                <div class="feature-icon"><i class="bi bi-bell"></i></div>
+                <div>
+                    <div class="feature-title">Notifications en temps réel</div>
+                    <div class="feature-desc">Soyez averti des assignations, commentaires et échéances.</div>
+                </div>
+            </div>
+            <div class="auth-feature">
+                <div class="feature-icon"><i class="bi bi-shield-lock"></i></div>
+                <div>
+                    <div class="feature-title">Rôles et permissions</div>
+                    <div class="feature-desc">Administrateur, Chef de projet ou Membre : chacun voit ce qu'il doit voir.</div>
+                </div>
+            </div>
+
+            <div class="footer-note">TaskFlow — plateforme de gestion de projets style Trello / Asana.</div>
+        </div>
+    </aside>
+
+    <!-- Formulaire -->
+    <div class="auth-panel">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">
+                    <i class="bi bi-layout-sidebar"></i>
+                    <span>TaskFlow</span>
+                </div>
+                <h1 class="auth-title">Connexion</h1>
+                <p class="auth-subtitle">Connectez-vous à votre compte pour gérer vos projets</p>
+            </div>
+
+            <div class="auth-body">
+                {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label" for="id_username">
+                            <i class="bi bi-envelope label-icon"></i>Email
+                        </label>
+                        <input type="email" name="username" id="id_username" class="form-control" required autofocus placeholder="vous@exemple.com">
+                        {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors|first }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="id_password">
+                            <i class="bi bi-lock label-icon"></i>Mot de passe
+                        </label>
+                        <div class="pw-wrap">
+                            <input type="password" name="password" id="id_password" class="form-control" required placeholder="••••••••">
+                            <button type="button" class="pw-toggle" data-target="id_password" title="Afficher / masquer">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors|first }}</div>{% endif %}
+                        {% if form.non_field_errors %}<div class="text-danger small mt-1">{{ form.non_field_errors|first }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-4 d-flex justify-content-between align-items-center">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="id_remember" name="remember">
+                            <label class="form-check-label text-muted small" for="id_remember">Se souvenir de moi</label>
+                        </div>
+                        <span class="small text-muted">Accès démo : admin@taskflow.local</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-gradient w-100 py-3">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+                    </button>
+                </form>
+            </div>
+
+            <div class="auth-footer">
+                <p class="auth-footer-text">
+                    Pas encore de compte ?
+                    <a href="{% url 'accounts:register' %}" class="auth-footer-link">Créer un compte</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.pw-toggle').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var input = document.getElementById(btn.dataset.target);
+            if (!input) return;
+            var icon = btn.querySelector('i');
+            var showing = input.type === 'text';
+            input.type = showing ? 'password' : 'text';
+            icon.className = showing ? 'bi bi-eye' : 'bi bi-eye-slash';
+        });
+    });
+});
+</script>
+{% endblock %}

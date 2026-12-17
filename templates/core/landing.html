@@ -1,0 +1,319 @@
+{% extends "base_public.html" %}
+
+{% block title %}TaskFlow - Gestion de projet intelligente{% endblock %}
+{% block body_class %}landing-page{% endblock %}
+
+{% block content %}
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-premium">
+    <div class="container">
+        <a class="navbar-brand navbar-brand-premium" href="{% url 'core:home' %}">
+            <i class="bi bi-layout-sidebar"></i>
+            <span>TaskFlow</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link-premium" href="#features">Fonctionnalités</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link-premium" href="#pricing">Tarifs</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link-premium" href="#about">À propos</a>
+                </li>
+                <li class="nav-item ms-3">
+                    <a href="{% url 'accounts:login' %}" class="btn btn-outline-gradient px-4 py-2">Connexion</a>
+                </li>
+                <li class="nav-item ms-2">
+                    <a href="{% url 'accounts:register' %}" class="btn btn-gradient px-4 py-2">Commencer gratuitement</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-bg"></div>
+    <div class="hero-shape shape-1"></div>
+    <div class="hero-shape shape-2"></div>
+    <div class="hero-shape shape-3"></div>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center fade-in">
+                <div class="hero-badge">
+                    <i class="bi bi-rocket"></i>
+                    Nouvelle version 2.0 disponible
+                </div>
+                <h1 class="hero-title">
+                    Gérez vos projets <br>
+                    <span class="highlight">plus intelligemment.</span>
+                </h1>
+                <p class="hero-subtitle">
+                    TaskFlow est la plateforme complète pour la gestion de projets d'équipe.
+                    Kanban, tâches, équipes, rapports et collaboration en un seul endroit.
+                </p>
+                <div class="hero-actions">
+                    <a href="{% url 'accounts:register' %}" class="btn btn-gradient btn-lg px-5 py-3">
+                        Commencer gratuitement <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+                    <a href="#features" class="btn btn-outline-light btn-lg px-5 py-3">
+                        Découvrir les fonctionnalités
+                    </a>
+                </div>
+                <div class="hero-stats mt-5 pt-4 border-top border-white/20">
+                    <div class="stat-item">
+                        <div class="stat-number">10k+</div>
+                        <div class="stat-label">Projets actifs</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">50k+</div>
+                        <div class="stat-label">Utilisateurs</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">99.9%</div>
+                        <div class="stat-label">Disponibilité</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="section">
+    <div class="container">
+        <div class="section-header fade-in">
+            <h2 class="section-title">Tout ce dont vous avez besoin</h2>
+            <p class="section-subtitle">Des outils puissants pour gérer vos projets du début à la fin.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4 feature-card slide-up" style="animation-delay: 0.1s;">
+                <div class="feature-icon">
+                    <i class="bi bi-kanban"></i>
+                </div>
+                <h3>Tableaux Kanban</h3>
+                <p>Organisez vos tâches avec des tableaux Kanban intuitifs. Glissez-déposez pour changer le statut.</p>
+            </div>
+            <div class="col-md-4 feature-card slide-up" style="animation-delay: 0.2s;">
+                <div class="feature-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+                <h3>Équipes & Collaboration</h3>
+                <p>Invitez vos collègues, assignez des tâches et collaborez en temps réel.</p>
+            </div>
+            <div class="col-md-4 feature-card slide-up" style="animation-delay: 0.3s;">
+                <div class="feature-icon">
+                    <i class="bi bi-calendar"></i>
+                </div>
+                <h3>Calendrier Intégré</h3>
+                <p>Suivez les échéances et les jalons avec une vue calendrier complète.</p>
+            </div>
+            <div class="col-md-4 feature-card slide-up" style="animation-delay: 0.4s;">
+                <div class="feature-icon">
+                    <i class="bi bi-graph-up"></i>
+                </div>
+                <h3>Rapports & Analytics</h3>
+                <p>Générez des rapports détaillés sur l'avancement de vos projets.</p>
+            </div>
+            <div class="col-md-4 feature-card slide-up" style="animation-delay: 0.5s;">
+                <div class="feature-icon">
+                    <i class="bi bi-file-earmark"></i>
+                </div>
+                <h3>Pièces jointes</h3>
+                <p>Attachez des fichiers à vos tâches et gardez tout centralisé.</p>
+            </div>
+            <div class="col-md-4 feature-card slide-up" style="animation-delay: 0.6s;">
+                <div class="feature-icon">
+                    <i class="bi bi-bell"></i>
+                </div>
+                <h3>Notifications</h3>
+                <p>Soyez alerté en temps réel des changements importants.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="section bg-gradient text-white py-5">
+    <div class="container text-center">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 fade-in">
+                <h2 class="section-title mb-3">Prêt à booster votre productivité ?</h2>
+                <p class="section-subtitle mb-4 opacity-90">Rejoignez des milliers d'équipes qui utilisent TaskFlow au quotidien.</p>
+                <a href="{% url 'accounts:register' %}" class="btn btn-light btn-lg px-5 py-3 text-navy">
+                    Créer mon compte gratuitement <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Tarifs Section -->
+<section id="pricing" class="section bg-light">
+    <div class="container">
+        <div class="section-header fade-in">
+            <h2 class="section-title">Des tarifs simples</h2>
+            <p class="section-subtitle">Commencez gratuitement, évoluez quand votre équipe grandit.</p>
+        </div>
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-4">
+                <div class="card-modern h-100 p-4 text-center">
+                    <h5 class="fw-bold mb-1">Gratuit</h5>
+                    <p class="text-muted small mb-3">Pour découvrir TaskFlow</p>
+                    <div class="fw-bold mb-3" style="font-size: 2rem; color: var(--navy);">0 €<span class="fs-6 text-muted">/mois</span></div>
+                    <ul class="list-unstyled text-start small mb-4">
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>1 projet, 3 utilisateurs</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Tableau Kanban</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Calendrier</li>
+                    </ul>
+                    <a href="{% url 'accounts:register' %}" class="btn btn-outline-gradient w-100 mt-auto">Commencer</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card-modern h-100 p-4 text-center position-relative" style="border: 2px solid var(--indigo);">
+                    <span class="badge bg-indigo position-absolute top-0 start-50 translate-middle">Populaire</span>
+                    <h5 class="fw-bold mb-1 mt-3">Équipe</h5>
+                    <p class="text-muted small mb-3">Pour les équipes en croissance</p>
+                    <div class="fw-bold mb-3" style="font-size: 2rem; color: var(--indigo);">12 €<span class="fs-6 text-muted">/mois</span></div>
+                    <ul class="list-unstyled text-start small mb-4">
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Projets illimités</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Rapports Excel & PDF</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Pièces jointes 10 Mo</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Notifications</li>
+                    </ul>
+                    <a href="{% url 'accounts:register' %}" class="btn btn-gradient w-100 mt-auto">Essayer</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card-modern h-100 p-4 text-center">
+                    <h5 class="fw-bold mb-1">Entreprise</h5>
+                    <p class="text-muted small mb-3">Sécurité et accompagnement</p>
+                    <div class="fw-bold mb-3" style="font-size: 2rem; color: var(--navy);">Sur mesure</div>
+                    <ul class="list-unstyled text-start small mb-4">
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>SSO & rôles avancés</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Support dédié</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Hébergement dédié</li>
+                    </ul>
+                    <a href="mailto:contact@taskflow.local" class="btn btn-outline-gradient w-100 mt-auto">Nous contacter</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- À propos Section -->
+<section id="about" class="section">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6 fade-in">
+                <h2 class="section-title text-start">À propos de TaskFlow</h2>
+                <p class="text-muted mb-3">
+                    TaskFlow est une plateforme de gestion de projets conçue pour les équipes
+                    modernes : un tableau Kanban pour piloter les tâches, des projets et des
+                    équipes structurés, un calendrier partagé et des rapports exportables.
+                </p>
+                <p class="text-muted">
+                    L'application repose sur trois rôles — administrateur, chef de projet et
+                    membre — pour que chacun voie exactement ce dont il a besoin.
+                </p>
+                <a href="{% url 'accounts:register' %}" class="btn btn-gradient px-4 py-3 mt-2">
+                    Créer mon compte <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+            </div>
+            <div class="col-lg-6">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="card-modern p-4 text-center h-100">
+                            <i class="bi bi-kanban fs-2 mb-2" style="color: var(--indigo);"></i>
+                            <div class="fw-bold">Kanban</div>
+                            <small class="text-muted">Glisser-déposer natif</small>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="card-modern p-4 text-center h-100">
+                            <i class="bi bi-shield-check fs-2 mb-2" style="color: var(--cyan);"></i>
+                            <div class="fw-bold">Rôles</div>
+                            <small class="text-muted">Permissions maîtrisées</small>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="card-modern p-4 text-center h-100">
+                            <i class="bi bi-file-earmark-excel fs-2 mb-2" style="color: var(--green);"></i>
+                            <div class="fw-bold">Exports</div>
+                            <small class="text-muted">Excel et PDF</small>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="card-modern p-4 text-center h-100">
+                            <i class="bi bi-database fs-2 mb-2" style="color: var(--purple);"></i>
+                            <div class="fw-bold">PostgreSQL</div>
+                            <small class="text-muted">Données fiables</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer>
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="footer-brand">
+                    <i class="bi bi-layout-sidebar"></i>
+                    <span>TaskFlow</span>
+                </div>
+                <p class="opacity-75" style="font-size: 0.9rem;">
+                    La plateforme de gestion de projet pour les équipes modernes.
+                </p>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="footer-links">
+                    <h6>Produit</h6>
+                    <ul>
+                        <li><a href="#features">Fonctionnalités</a></li>
+                        <li><a href="#pricing">Tarifs</a></li>
+                        <li><a href="{% url 'accounts:login' %}">Connexion</a></li>
+                        <li><a href="{% url 'accounts:register' %}">Créer un compte</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="footer-links">
+                    <h6>Entreprise</h6>
+                    <ul>
+                        <li><a href="#about">À propos</a></li>
+                        <li><a href="mailto:contact@taskflow.local">Contact</a></li>
+                        <li><a href="#about">Sécurité & confidentialité</a></li>
+                        <li><a href="#pricing">Offres</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 TaskFlow. Tous droits réservés.</p>
+        </div>
+    </div>
+</footer>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Navbar scroll effect
+    window.addEventListener('scroll', function() {
+        const navbar = document.querySelector('.navbar-premium');
+        if (window.scrollY > 50) {
+            navbar.classList.add('scrolled');
+        } else {
+            navbar.classList.remove('scrolled');
+        }
+    });
+</script>
+{% endblock %}

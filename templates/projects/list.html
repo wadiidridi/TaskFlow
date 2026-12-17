@@ -1,0 +1,121 @@
+{% extends "base_app.html" %}
+
+{% block title %}Projets - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+        <nav><ol class="breadcrumb mb-2"><li class="breadcrumb-item"><a href="{% url 'core:home' %}">Tableau de bord</a></li><li class="breadcrumb-item active">Projets</li></ol></nav>
+        <h2 style="font-size: 1.5rem;"><i class="bi bi-folder me-2" style="color: var(--indigo);"></i>Projets</h2>
+    </div>
+    <a href="{% url 'projects:create' %}" class="btn btn-gradient px-4 py-3">
+        <i class="bi bi-plus-lg me-2"></i>Nouveau projet
+    </a>
+</div>
+
+<!-- Filtres -->
+<div class="card-modern mb-4">
+    <div class="card-body-modern">
+        <form class="row g-3 align-items-end" method="get">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Rechercher</label>
+                <input type="text" name="q" class="form-control" value="{{ query }}" placeholder="Nom ou description...">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Statut</label>
+                <select name="status" class="form-select">
+                    <option value="">Tous les statuts</option>
+                    {% for v, l in statuses %}
+                    <option value="{{ v }}" {% if status_filter == v %}selected{% endif %}>{{ l }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Priorité</label>
+                <select name="priority" class="form-select">
+                    <option value="">Toutes les priorités</option>
+                    {% for v, l in priorities %}
+                    <option value="{{ v }}" {% if priority_filter == v %}selected{% endif %}>{{ l }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button class="btn btn-gradient flex-grow-1"><i class="bi bi-funnel me-1"></i>Filtrer</button>
+                <a href="{% url 'projects:list' %}" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Grille de projets -->
+<div class="row g-4">
+    {% for project in projects %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card-modern h-100 hover-lift" style="cursor: pointer;" onclick="location.href='{% url 'projects:detail' project.pk %}'">
+            <div class="card-body-modern">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <span class="status-badge status-{% if project.status == 'ACTIVE' %}in_progress{% elif project.status == 'PLANNING' %}todo{% elif project.status == 'COMPLETED' %}done{% elif project.status == 'ON_HOLD' %}in_review{% else %}todo{% endif %}">
+                        {{ project.get_status_display }}
+                    </span>
+                    <span class="priority-badge priority-{{ project.priority|lower }}">{{ project.get_priority_display }}</span>
+                </div>
+                <h5 class="fw-bold mb-2" style="color: var(--navy);">{{ project.name }}</h5>
+                <p class="text-muted small mb-3">{{ project.description|default:"Aucune description"|truncatechars:80 }}</p>
+                
+                <!-- Barre de progression -->
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-muted">Progression</span>
+                        <span class="fw-semibold">{{ project.progress_pct|floatformat:1 }}%</span>
+                    </div>
+                    <div class="progress" style="height: 6px; border-radius: 3px;">
+                        <div class="progress-bar" style="width: {{ project.progress_pct }}%; background: linear-gradient(90deg, var(--indigo), var(--cyan)); border-radius: 3px;"></div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; background: linear-gradient(135deg, var(--indigo), var(--indigo-dark)); color: white; font-size: 0.7rem; font-weight: 700;">
+                            {{ project.project_manager.first_name|slice:":1" }}{{ project.project_manager.last_name|slice:":1" }}
+                        </div>
+                        <small class="text-muted">{{ project.project_manager.get_full_name|default:"-" }}</small>
+                    </div>
+                    {% if project.deadline %}
+                    <small class="{% if project.is_overdue %}text-danger fw-semibold{% else %}text-muted{% endif %}">
+                        <i class="bi bi-calendar3 me-1"></i>{{ project.deadline|date:"d/m" }}
+                    </small>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="empty-state">
+            <i class="bi bi-folder"></i>
+            <h3>Aucun projet pour le moment</h3>
+            <p>Créez votre premier projet pour commencer à travailler.</p>
+            <a href="{% url 'projects:create' %}" class="btn btn-gradient px-4 py-2">
+                <i class="bi bi-plus-lg me-2"></i>Créer un projet
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav aria-label="Pagination" class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">Précédent</a></li>
+        {% endif %}
+        {% for num in page_obj.paginator.page_range %}
+        <li class="page-item {% if page_obj.number == num %}active{% endif %}"><a class="page-link" href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}">{{ num }}</a></li>
+        {% endfor %}
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}">Suivant</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

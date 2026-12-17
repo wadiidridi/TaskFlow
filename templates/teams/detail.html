@@ -1,0 +1,151 @@
+{% extends "base_app.html" %}
+
+{% block title %}{{ team.name }} - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+        <nav><ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Tableau de bord</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'teams:list' %}">Équipes</a></li>
+            <li class="breadcrumb-item active">{{ team.name }}</li>
+        </ol></nav>
+        <h2 style="font-size: 1.5rem;"><i class="bi bi-people me-2" style="color: var(--purple);"></i>{{ team.name }}</h2>
+        <p class="text-muted mb-0">{{ team.description|default:"Aucune description" }}</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="{% url 'teams:list' %}" class="btn btn-outline-secondary px-3 py-2">
+            <i class="bi bi-arrow-left me-1"></i>Retour
+        </a>
+        {% if is_leader or request.user.is_administrator %}
+        <a href="{% url 'teams:edit' team.pk %}" class="btn btn-outline-primary px-3 py-2">
+            <i class="bi bi-pencil me-1"></i>Modifier
+        </a>
+        <a href="{% url 'teams:add_member' team.pk %}" class="btn btn-gradient px-4 py-2">
+            <i class="bi bi-person-plus me-1"></i>+ Membre
+        </a>
+        {% if request.user.is_administrator or team.team_leader == request.user %}
+        <a href="{% url 'teams:delete' team.pk %}" class="btn btn-outline-danger px-3 py-2">
+            <i class="bi bi-trash me-1"></i>Supprimer
+        </a>
+        {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+<!-- Infos équipe -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="card-modern h-100">
+            <div class="card-body-modern d-flex align-items-center gap-3">
+                <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 46px; height: 46px; background: linear-gradient(135deg, var(--purple), var(--indigo)); color: white; font-size: 1.2rem;">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <div>
+                    <div style="font-size: 1.5rem; font-weight: 800; color: var(--navy);">{{ member_count }}</div>
+                    <small class="text-muted fw-semibold">Membre{{ member_count|pluralize }}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card-modern h-100">
+            <div class="card-body-modern d-flex align-items-center gap-3">
+                <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 46px; height: 46px; background: linear-gradient(135deg, var(--cyan), var(--indigo)); color: white; font-size: 1.2rem;">
+                    <i class="bi bi-calendar3"></i>
+                </div>
+                <div>
+                    <div style="font-size: 1.1rem; font-weight: 800; color: var(--navy);">{{ team.created_date|date:"d/m/Y" }}</div>
+                    <small class="text-muted fw-semibold">Date de création</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-6">
+        <div class="card-modern h-100">
+            <div class="card-body-modern d-flex align-items-center gap-3">
+                {% if team.team_leader %}
+                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 46px; height: 46px; background: linear-gradient(135deg, var(--indigo), var(--indigo-dark)); color: white; font-weight: 700;">
+                    {{ team.team_leader.first_name|slice:":1" }}{{ team.team_leader.last_name|slice:":1" }}
+                </div>
+                <div class="flex-grow-1">
+                    <div class="fw-bold" style="color: var(--navy);">{{ team.team_leader.get_full_name|default:team.team_leader.email }}</div>
+                    <small class="text-muted">{{ team.team_leader.email }}</small>
+                </div>
+                <span class="status-badge status-in_progress"><i class="bi bi-star-fill me-1"></i>Chef d'équipe</span>
+                {% else %}
+                <div>
+                    <div class="fw-bold" style="color: var(--navy);">Sans chef d'équipe</div>
+                    <small class="text-muted">Aucun leader défini</small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Membres -->
+<div class="card-modern">
+    <div class="card-body-modern">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0" style="color: var(--navy);"><i class="bi bi-person-badge me-2" style="color: var(--purple);"></i>Membres <span class="text-muted">({{ member_count }})</span></h5>
+            {% if is_leader or request.user.is_administrator %}
+            <a href="{% url 'teams:add_member' team.pk %}" class="btn btn-sm btn-gradient">
+                <i class="bi bi-person-plus me-1"></i>Ajouter un membre
+            </a>
+            {% endif %}
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr class="small text-muted">
+                        <th>UTILISATEUR</th>
+                        <th>RÔLE</th>
+                        <th>DATE D'AJOUT</th>
+                        {% if is_leader or request.user.is_administrator %}<th class="text-end">ACTIONS</th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for membership in memberships %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 34px; height: 34px; background: linear-gradient(135deg, var(--purple), var(--indigo)); color: white; font-size: 0.75rem; font-weight: 700;">
+                                    {{ membership.user.first_name|slice:":1"|upper }}{{ membership.user.last_name|slice:":1"|upper }}
+                                </div>
+                                <div>
+                                    <div class="fw-semibold">{{ membership.user.get_full_name|default:membership.user.username }}</div>
+                                    <small class="text-muted">{{ membership.user.email }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            {% if membership.role == 'LEADER' %}
+                            <span class="status-badge status-in_progress"><i class="bi bi-star-fill me-1"></i>{{ membership.get_role_display }}</span>
+                            {% else %}
+                            <span class="status-badge status-todo">{{ membership.get_role_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td><small class="text-muted">{{ membership.joined_date|date:"d/m/Y" }}</small></td>
+                        {% if is_leader or request.user.is_administrator %}
+                        <td class="text-end">
+                            {% if membership.user != team.team_leader %}
+                            <form method="post" action="{% url 'teams:remove_member' team.pk membership.user.pk %}" class="d-inline" onsubmit="return confirm('Retirer ce membre ?')">
+                                {% csrf_token %}
+                                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-person-dash me-1"></i>Retirer</button>
+                            </form>
+                            {% else %}
+                            <small class="text-muted fst-italic">Chef d'équipe</small>
+                            {% endif %}
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center text-muted py-4">Aucun membre</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

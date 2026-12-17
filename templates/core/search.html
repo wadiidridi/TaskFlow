@@ -1,0 +1,116 @@
+{% extends "base_app.html" %}
+
+{% block title %}Recherche - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <nav><ol class="breadcrumb mb-2"><li class="breadcrumb-item"><a href="{% url 'core:home' %}">Tableau de bord</a></li><li class="breadcrumb-item active">Recherche</li></ol></nav>
+    <h2 style="font-size: 1.5rem;"><i class="bi bi-search me-2" style="color: var(--indigo);"></i>Recherche</h2>
+    {% if q %}
+    <p class="text-muted mb-0">{{ total_results }} résultat{{ total_results|pluralize }} pour <strong>« {{ q }} »</strong></p>
+    {% endif %}
+</div>
+
+<!-- Barre de recherche -->
+<div class="card-modern mb-4">
+    <div class="card-body-modern">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-10">
+                <label class="form-label small fw-semibold">Rechercher un projet, une tâche ou un utilisateur</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input type="search" name="q" class="form-control border-start-0" value="{{ q }}" placeholder="Ex : migration, admin, Projet Alpha..." autofocus>
+                </div>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button class="btn btn-gradient"><i class="bi bi-arrow-right me-1"></i>Chercher</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if not q %}
+<div class="empty-state">
+    <i class="bi bi-search"></i>
+    <h3>Que recherchez-vous ?</h3>
+    <p>Saisissez un mot-clé pour trouver vos projets, tâches et coéquipiers.</p>
+</div>
+{% elif total_results == 0 %}
+<div class="empty-state">
+    <i class="bi bi-emoji-frown"></i>
+    <h3>Aucun résultat pour « {{ q }} »</h3>
+    <p>Vérifiez l'orthographe ou essayez un autre mot-clé.</p>
+</div>
+{% else %}
+
+<!-- Projets -->
+{% if projects %}
+<div class="card-modern mb-4">
+    <div class="card-header-modern"><h5><i class="bi bi-folder me-2 text-muted"></i>Projets ({{ projects|length }})</h5></div>
+    <div class="card-body-modern p-0">
+        <div class="list-group list-group-flush">
+            {% for project in projects %}
+            <a href="{% url 'projects:detail' project.pk %}" class="list-group-item list-group-item-action border-0 p-3 d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="fw-semibold">{{ project.name }}</div>
+                    <small class="text-muted">{{ project.description|default:"-"|truncatechars:80 }}</small>
+                </div>
+                <span class="status-badge status-{% if project.status == 'ACTIVE' %}in_progress{% elif project.status == 'COMPLETED' %}done{% elif project.status == 'ON_HOLD' %}in_review{% else %}todo{% endif %}">{{ project.get_status_display }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Tâches -->
+{% if tasks %}
+<div class="card-modern mb-4">
+    <div class="card-header-modern"><h5><i class="bi bi-list-task me-2 text-muted"></i>Tâches ({{ tasks|length }})</h5></div>
+    <div class="card-body-modern p-0">
+        <div class="table-responsive">
+            <table class="table-modern mb-0">
+                <thead>
+                    <tr><th>Tâche</th><th>Projet</th><th>Statut</th><th>Échéance</th></tr>
+                </thead>
+                <tbody>
+                    {% for task in tasks %}
+                    <tr>
+                        <td><a href="{% url 'tasks:detail' task.pk %}" class="fw-semibold text-decoration-none">{{ task.title }}</a></td>
+                        <td>{{ task.project.name }}</td>
+                        <td><span class="status-badge status-{{ task.status|lower }}">{{ task.get_status_display }}</span></td>
+                        <td>{% if task.is_overdue %}<span class="text-danger fw-semibold">{{ task.due_date|date:"d/m" }}</span>{% else %}{{ task.due_date|date:"d/m"|default:"-" }}{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Utilisateurs -->
+{% if users %}
+<div class="card-modern mb-4">
+    <div class="card-header-modern"><h5><i class="bi bi-people me-2 text-muted"></i>Utilisateurs ({{ users|length }})</h5></div>
+    <div class="card-body-modern p-0">
+        <div class="list-group list-group-flush">
+            {% for u in users %}
+            <div class="list-group-item border-0 p-3 d-flex align-items-center">
+                <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; background: linear-gradient(135deg, var(--indigo), var(--indigo-dark)); color: white; font-size: 0.8rem; font-weight: 700; flex-shrink: 0;">
+                    {{ u.first_name|slice:":1" }}{{ u.last_name|slice:":1" }}
+                </div>
+                <div>
+                    <div class="fw-semibold">{{ u.get_full_name|default:u.email }}</div>
+                    <small class="text-muted">{{ u.email }}</small>
+                </div>
+                <span class="badge rounded-pill ms-auto" style="background: rgba(99, 102, 241, 0.12); color: var(--indigo);">{{ u.get_role_display|default:"Membre" }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endif %}
+{% endblock %}

@@ -1,0 +1,178 @@
+{% extends "base_app.html" %}
+
+{% block title %}Administration - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+        <nav><ol class="breadcrumb mb-2"><li class="breadcrumb-item"><a href="{% url 'core:home' %}">Tableau de bord</a></li><li class="breadcrumb-item active">Administration</li></ol></nav>
+        <h2 style="font-size: 1.5rem;"><i class="bi bi-shield-lock me-2" style="color: var(--indigo);"></i>Administration</h2>
+        <p class="text-muted mb-0">Vue d'ensemble de la plateforme TaskFlow</p>
+    </div>
+    <a href="{% url 'administration:users' %}" class="btn btn-gradient px-4 py-3">
+        <i class="bi bi-people me-2"></i>Gérer les utilisateurs
+    </a>
+</div>
+
+<!-- Statistiques -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="card-modern h-100 hover-lift">
+            <div class="card-body-modern">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 46px; height: 46px; background: linear-gradient(135deg, var(--indigo), var(--indigo-dark)); color: white; font-size: 1.2rem;">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <div>
+                        <div style="font-size: 1.6rem; font-weight: 800; color: var(--navy);">{{ total_users }}</div>
+                        <small class="text-muted fw-semibold">Utilisateurs</small>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-3 flex-wrap">
+                    <span class="status-badge status-in_progress">{{ admin_count }} admin</span>
+                    <span class="status-badge status-todo">{{ pm_count }} chef(s) de projet</span>
+                    <span class="status-badge status-done">{{ member_count }} membre(s)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card-modern h-100 hover-lift">
+            <div class="card-body-modern">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 46px; height: 46px; background: linear-gradient(135deg, var(--cyan), var(--indigo)); color: white; font-size: 1.2rem;">
+                        <i class="bi bi-kanban"></i>
+                    </div>
+                    <div>
+                        <div style="font-size: 1.6rem; font-weight: 800; color: var(--navy);">{{ total_projects }}</div>
+                        <small class="text-muted fw-semibold">Projets</small>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-3">
+                    <span class="status-badge status-todo">{{ total_teams }} équipe(s)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card-modern h-100 hover-lift">
+            <div class="card-body-modern">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 46px; height: 46px; background: linear-gradient(135deg, var(--success), var(--cyan)); color: white; font-size: 1.2rem;">
+                        <i class="bi bi-check2-circle"></i>
+                    </div>
+                    <div>
+                        <div style="font-size: 1.6rem; font-weight: 800; color: var(--navy);">{{ done_tasks }}<span class="text-muted" style="font-size: 1rem;"> / {{ total_tasks }}</span></div>
+                        <small class="text-muted fw-semibold">Tâches terminées</small>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-3">
+                    <span class="status-badge status-done">{{ done_tasks }} terminée(s)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card-modern h-100 hover-lift">
+            <div class="card-body-modern">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 46px; height: 46px; background: linear-gradient(135deg, var(--danger, #ef4444), var(--warning)); color: white; font-size: 1.2rem;">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                    <div>
+                        <div style="font-size: 1.6rem; font-weight: 800; color: var(--navy);">{{ overdue_tasks }}</div>
+                        <small class="text-muted fw-semibold">Tâches en retard</small>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-3">
+                    {% if overdue_tasks %}
+                    <span class="status-badge status-in_review">À traiter</span>
+                    {% else %}
+                    <span class="status-badge status-done">Tout est à jour</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Derniers utilisateurs -->
+    <div class="col-lg-6">
+        <div class="card-modern h-100">
+            <div class="card-body-modern">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0" style="color: var(--navy);"><i class="bi bi-person-plus me-2" style="color: var(--indigo);"></i>Derniers utilisateurs</h5>
+                    <a href="{% url 'administration:users' %}" class="btn btn-sm btn-outline-primary">Tout voir</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr class="small text-muted">
+                                <th>UTILISATEUR</th>
+                                <th>RÔLE</th>
+                                <th>CRÉÉ LE</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in recent_users %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ u.get_full_name|default:u.username }}</div>
+                                    <small class="text-muted">{{ u.email }}</small>
+                                </td>
+                                <td>
+                                    <span class="status-badge {% if u.role == 'ADMIN' %}status-in_progress{% elif u.role == 'PM' %}status-todo{% else %}status-done{% endif %}">{{ u.get_role_display }}</span>
+                                </td>
+                                <td><small class="text-muted">{{ u.date_joined|date:"d/m/Y" }}</small></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3" class="text-center text-muted py-4">Aucun utilisateur</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activité récente -->
+    <div class="col-lg-6">
+        <div class="card-modern h-100">
+            <div class="card-body-modern">
+                <h5 class="fw-bold mb-3" style="color: var(--navy);"><i class="bi bi-clock-history me-2" style="color: var(--cyan);"></i>Activité récente</h5>
+                <ul class="list-unstyled mb-0">
+                    {% for log in recent_activities %}
+                    <li class="d-flex gap-3 mb-3">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 32px; height: 32px; background: linear-gradient(135deg, var(--indigo), var(--indigo-dark)); color: white; font-size: 0.7rem; font-weight: 700;">
+                            {{ log.user.first_name|slice:":1"|upper }}{{ log.user.last_name|slice:":1"|upper }}
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="small">
+                                <span class="fw-semibold">{{ log.user.get_full_name|default:log.user.email }}</span>
+                                {{ log.get_action_display|lower }}
+                                {% if log.object_repr %}<span class="fw-semibold">« {{ log.object_repr|truncatechars:40 }} »</span>{% endif %}
+                            </div>
+                            <small class="text-muted">{{ log.timestamp|date:"d/m/Y H:i" }}</small>
+                        </div>
+                    </li>
+                    {% empty %}
+                    <li class="text-center text-muted py-4">Aucune activité enregistrée</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Accès avancé -->
+<div class="card-modern mt-4">
+    <div class="card-body-modern d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h6 class="fw-bold mb-1" style="color: var(--navy);">Interface avancée Django</h6>
+            <small class="text-muted">Gestion technique de tous les modèles (projet de développement).</small>
+        </div>
+        <a href="/admin/" class="btn btn-outline-secondary"><i class="bi bi-box-arrow-up-right me-2"></i>Ouvrir /admin/</a>
+    </div>
+</div>
+{% endblock %}

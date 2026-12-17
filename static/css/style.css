@@ -1,0 +1,135 @@
+/* TaskFlow - Styles personnalisés */
+
+:root {
+    --navy: #1e2a44;
+    --indigo: #6366f1;
+    --light-gray: #f8f9fa;
+    --border-color: #dee2e6;
+}
+
+body.bg-navy {
+    background-color: var(--navy) !important;
+}
+
+.bg-navy {
+    background-color: var(--navy) !important;
+}
+
+/* Sidebar */
+#sidebar {
+    min-width: 240px;
+    max-width: 240px;
+    height: calc(100vh - 70px);
+    position: fixed;
+    top: 70px;
+    left: 0;
+    z-index: 1000;
+    overflow-y: auto;
+}
+
+#sidebar ul.components li a {
+    padding: 1rem 1.25rem;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    display: block;
+    border-radius: 0.5rem;
+    margin-bottom: 0.25rem;
+    transition: all 0.2s;
+}
+
+#sidebar ul.components li a:hover,
+#sidebar ul.components li.active a {
+    color: white;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+#sidebar ul.components li a i {
+    width: 20px;
+}
+
+/* Content margin for sidebar */
+.content {
+    margin-left: 240px;
+    min-height: calc(100vh - 70px);
+}
+
+/* Cards */
+.card {
+    border: none;
+    border-radius: 0.75rem;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    margin-bottom: 1.5rem;
+}
+
+/* Badges */
+.badge-status {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Table styling */
+.table {
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+.table thead th {
+    background-color: var(--light-gray);
+    border-bottom: 2px solid var(--border-color);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    #sidebar {
+        margin-left: -240px;
+        transition: margin-left 0.3s;
+    }
+    #sidebar.show {
+        margin-left: 0;
+    }
+    .content {
+        margin-left: 0;
+    }
+}
+
+/* Status badges */
+.bg-todo { background-color: #6c757d; }
+.bg-in_progress { background-color: #0d6efd; }
+.bg-in_review { background-color: #ffc107; color: #000; }
+.bg-done { background-color: #198754; }
+
+/* Priority badges */
+.priority-low { background-color: #28a745; }
+.priority-medium { background-color: #ffc107; color: #000; }
+.priority-high { background-color: #fd7e14; }
+.priority-critical { background-color: #dc3545; }
+
+/* Form controls */
+.form-control, .form-select {
+    border-radius: 0.5rem;
+}
+
+/* Kanban board */
+.kanban-column {
+    background-color: #eef2f5;
+    border-radius: 0.75rem;
+    padding: 0.75rem;
+    min-height: 600px;
+}
+
+.kanban-card {
+    background: white;
+    border-radius: 0.5rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin-bottom: 0.75rem;
+    padding: 1rem;
+    cursor: move;
+    border-left: 4px solid transparent;
+}
+
+.priority-critical .kanban-card { border-left-color: #dc3545; }
+.priority-high .kanban-card { border-left-color: #fd7e14; }
+.priority-medium .kanban-card { border-left-color: #ffc107; }
+.priority-low .kanban-card { border-left-color: #28a745; }

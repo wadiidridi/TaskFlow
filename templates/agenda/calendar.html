@@ -1,0 +1,179 @@
+{% extends "base_app.html" %}
+
+{% block title %}Calendrier - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+        <nav><ol class="breadcrumb mb-2"><li class="breadcrumb-item"><a href="{% url 'core:home' %}">Tableau de bord</a></li><li class="breadcrumb-item active">Calendrier</li></ol></nav>
+        <h2 style="font-size: 1.5rem;"><i class="bi bi-calendar3 me-2" style="color: var(--pink);"></i>Calendrier</h2>
+        <p class="text-muted mb-0">Échéances de tâches, deadlines de projets et événements</p>
+    </div>
+    <button class="btn btn-gradient px-4 py-3" data-bs-toggle="modal" data-bs-target="#eventModal">
+        <i class="bi bi-plus-lg me-2"></i>Nouvel événement
+    </button>
+</div>
+
+<!-- Légende -->
+<div class="d-flex flex-wrap gap-4 mb-3 small">
+    <span><span class="legend-dot" style="background: #10b981;"></span> Tâche priorité basse</span>
+    <span><span class="legend-dot" style="background: #6366f1;"></span> Tâche priorité moyenne</span>
+    <span><span class="legend-dot" style="background: #f97316;"></span> Tâche priorité haute</span>
+    <span><span class="legend-dot" style="background: #ef4444;"></span> Tâche critique</span>
+    <span><span class="legend-dot" style="background: #0ea5e9;"></span> Deadline projet</span>
+    <span><span class="legend-dot" style="background: #8b5cf6;"></span> Événement manuel</span>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-9">
+        <div class="card-modern">
+            <div class="card-body-modern">
+                <div id="calendar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Événements à venir -->
+    <div class="col-lg-3">
+        <div class="card-modern">
+            <div class="card-header-modern"><h5>Événements manuels</h5></div>
+            <div class="card-body-modern p-0">
+                <div class="list-group list-group-flush">
+                    {% for event in upcoming %}
+                    <div class="list-group-item border-0 p-3">
+                        <div class="d-flex align-items-center">
+                            <span class="legend-dot me-2" style="background: #8b5cf6;"></span>
+                            <div>
+                                <div class="fw-semibold small">{{ event.title }}</div>
+                                <small class="text-muted">{{ event.start_date|date:"d/m/Y H:i" }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="list-group-item border-0 p-4 text-center text-muted">
+                        <i class="bi bi-calendar-x d-block mb-2" style="font-size: 2rem; opacity: 0.4;"></i>
+                        Aucun événement manuel
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: nouvel événement -->
+<div class="modal fade" id="eventModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: var(--radius-lg); border: none;">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold"><i class="bi bi-calendar-plus me-2 text-indigo"></i>Nouvel événement</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="modal-body">
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="text-danger small">{{ field.errors|first }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-gradient"><i class="bi bi-check-lg me-1"></i>Ajouter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .legend-dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        vertical-align: middle;
+        margin-right: 4px;
+    }
+    #calendar {
+        --fc-button-bg-color: var(--white);
+        --fc-button-border-color: var(--gray-200);
+        --fc-button-text-color: var(--gray-700);
+        --fc-button-hover-bg-color: var(--gray-100);
+        --fc-button-hover-border-color: var(--gray-300);
+        --fc-button-active-bg-color: var(--indigo);
+        --fc-button-active-border-color: var(--indigo);
+        --fc-button-active-text-color: var(--white);
+        --fc-today-bg-color: rgba(99, 102, 241, 0.06);
+        --fc-event-border-color: transparent;
+        font-size: 0.9rem;
+    }
+    #calendar .fc-toolbar-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--navy);
+    }
+    #calendar .fc-button {
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        padding: 0.4rem 0.9rem;
+        box-shadow: none !important;
+    }
+    #calendar .fc-event {
+        border-radius: 6px;
+        padding: 1px 4px;
+        font-size: 0.78rem;
+        cursor: pointer;
+        border: none;
+    }
+    #calendar .fc-daygrid-day-number {
+        text-decoration: none;
+        color: var(--gray-700);
+        font-weight: 500;
+        padding: 6px 8px;
+    }
+    #calendar .fc-col-header-cell-cushion {
+        color: var(--slate);
+        font-weight: 600;
+        text-decoration: none;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.03em;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
+        initialView: 'dayGridMonth',
+        locale: 'fr',
+        height: 'auto',
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,timeGridDay'
+        },
+        events: "{% url 'agenda:events' %}",
+        eventClick: function(info) {
+            if (info.event.url) {
+                info.jsEvent.preventDefault();
+                window.location.href = info.event.url;
+            }
+        },
+        navLinks: true,
+        nowIndicator: true,
+        dayMaxEvents: 3,
+    });
+    calendar.render();
+});
+</script>
+{% endblock %}

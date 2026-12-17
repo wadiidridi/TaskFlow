@@ -1,0 +1,438 @@
+{% extends "base_app.html" %}
+
+{% block title %}Kanban - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+        <nav><ol class="breadcrumb mb-2"><li class="breadcrumb-item"><a href="{% url 'core:home' %}">Tableau de bord</a></li><li class="breadcrumb-item active">Kanban</li></ol></nav>
+        <h2 style="font-size: 1.5rem;"><i class="bi bi-kanban me-2" style="color: var(--indigo);"></i>Tableau Kanban</h2>
+        <p class="text-muted mb-0">Glissez-déposez les tâches pour changer leur statut</p>
+    </div>
+    <a href="{% url 'tasks:create' %}" class="btn btn-gradient px-4 py-3">
+        <i class="bi bi-plus-lg me-2"></i>Nouvelle tâche
+    </a>
+</div>
+
+<!-- Token CSRF caché pour le drag & drop AJAX -->
+<form id="csrf-form" style="display:none;">{% csrf_token %}</form>
+
+<!-- Kanban Board -->
+<div class="kanban-board" id="kanbanBoard">
+    <!-- Column: To Do -->
+    <div class="kanban-column todo" data-status="TODO">
+        <div class="kanban-column-header">
+            <span class="kanban-column-title">À faire</span>
+            <span class="kanban-column-count" id="count-todo">{{ todo_count|default:0 }}</span>
+        </div>
+        <div class="kanban-cards" id="column-TODO">
+            {% for task in tasks %}
+            {% if task.status == "TODO" %}
+            {% include "tasks/kanban_card.html" with task=task %}
+            {% endif %}
+            {% endfor %}
+            <div class="kanban-empty" id="empty-TODO" {% if tasks %}style="display:none"{% endif %}>
+                <i class="bi bi-inbox"></i>
+                <span>Aucune tâche</span>
+            </div>
+        </div>
+        <a href="{% url 'tasks:create' %}" class="kanban-add-task">
+            <i class="bi bi-plus-lg"></i> Ajouter une tâche
+        </a>
+    </div>
+
+    <!-- Column: In Progress -->
+    <div class="kanban-column in_progress" data-status="IN_PROGRESS">
+        <div class="kanban-column-header">
+            <span class="kanban-column-title">En cours</span>
+            <span class="kanban-column-count" id="count-in_progress">{{ in_progress_count|default:0 }}</span>
+        </div>
+        <div class="kanban-cards" id="column-IN_PROGRESS">
+            {% for task in tasks %}
+            {% if task.status == "IN_PROGRESS" %}
+            {% include "tasks/kanban_card.html" with task=task %}
+            {% endif %}
+            {% endfor %}
+            <div class="kanban-empty" id="empty-IN_PROGRESS" {% if tasks %}style="display:none"{% endif %}>
+                <i class="bi bi-inbox"></i>
+                <span>Aucune tâche</span>
+            </div>
+        </div>
+        <a href="{% url 'tasks:create' %}" class="kanban-add-task">
+            <i class="bi bi-plus-lg"></i> Ajouter une tâche
+        </a>
+    </div>
+
+    <!-- Column: In Review -->
+    <div class="kanban-column in_review" data-status="IN_REVIEW">
+        <div class="kanban-column-header">
+            <span class="kanban-column-title">En révision</span>
+            <span class="kanban-column-count" id="count-in_review">{{ review_count|default:0 }}</span>
+        </div>
+        <div class="kanban-cards" id="column-IN_REVIEW">
+            {% for task in tasks %}
+            {% if task.status == "IN_REVIEW" %}
+            {% include "tasks/kanban_card.html" with task=task %}
+            {% endif %}
+            {% endfor %}
+            <div class="kanban-empty" id="empty-IN_REVIEW" {% if tasks %}style="display:none"{% endif %}>
+                <i class="bi bi-inbox"></i>
+                <span>Aucune tâche</span>
+            </div>
+        </div>
+        <a href="{% url 'tasks:create' %}" class="kanban-add-task">
+            <i class="bi bi-plus-lg"></i> Ajouter une tâche
+        </a>
+    </div>
+
+    <!-- Column: Done -->
+    <div class="kanban-column done" data-status="DONE">
+        <div class="kanban-column-header">
+            <span class="kanban-column-title">Terminé</span>
+            <span class="kanban-column-count" id="count-done">{{ done_count|default:0 }}</span>
+        </div>
+        <div class="kanban-cards" id="column-DONE">
+            {% for task in tasks %}
+            {% if task.status == "DONE" %}
+            {% include "tasks/kanban_card.html" with task=task %}
+            {% endif %}
+            {% endfor %}
+            <div class="kanban-empty" id="empty-DONE" {% if tasks %}style="display:none"{% endif %}>
+                <i class="bi bi-inbox"></i>
+                <span>Aucune tâche</span>
+            </div>
+        </div>
+        <a href="{% url 'tasks:create' %}" class="kanban-add-task">
+            <i class="bi bi-plus-lg"></i> Ajouter une tâche
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .kanban-board {
+        display: flex;
+        gap: 1rem;
+        overflow-x: auto;
+        padding-bottom: 1.5rem;
+        min-height: 70vh;
+        scrollbar-width: thin;
+        scrollbar-color: var(--gray-300) transparent;
+    }
+    .kanban-board::-webkit-scrollbar { height: 8px; display: block; }
+    .kanban-board::-webkit-scrollbar-track { background: transparent; }
+    .kanban-board::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 4px; }
+    .kanban-board::-webkit-scrollbar-thumb:hover { background: var(--gray-400); }
+
+    .kanban-column {
+        flex: 1 1 0;
+        min-width: 260px;
+        max-width: 340px;
+        background: var(--gray-100);
+        border-radius: var(--radius-lg);
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--gray-200);
+    }
+
+    .kanban-column-header {
+        padding: 1rem 1.25rem;
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid transparent;
+    }
+    .kanban-column.todo .kanban-column-header { background: linear-gradient(135deg, #f8fafc, #e2e8f0); border-bottom-color: #94a3b8; }
+    .kanban-column.in_progress .kanban-column-header { background: linear-gradient(135deg, #eef2ff, #dbeafe); border-bottom-color: #6366f1; }
+    .kanban-column.in_review .kanban-column-header { background: linear-gradient(135deg, #fffbeb, #fef3c7); border-bottom-color: #f59e0b; }
+    .kanban-column.done .kanban-column-header { background: linear-gradient(135deg, #ecfdf5, #d1fae5); border-bottom-color: #10b981; }
+
+    .kanban-column-title {
+        font-weight: 700;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--gray-700);
+    }
+
+    .kanban-column-count {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--white);
+        background: var(--gray-500);
+        padding: 0.2rem 0.65rem;
+        border-radius: 50px;
+        min-width: 26px;
+        text-align: center;
+    }
+    .kanban-column.in_progress .kanban-column-count { background: var(--indigo); }
+    .kanban-column.in_review .kanban-column-count { background: var(--warning); }
+    .kanban-column.done .kanban-column-count { background: var(--success); }
+
+    .kanban-cards {
+        flex: 1;
+        padding: 0.75rem;
+        overflow-y: auto;
+        min-height: 200px;
+    }
+
+    .kanban-card {
+        background: var(--white);
+        border: 1px solid var(--gray-200);
+        border-radius: var(--radius);
+        padding: 0.875rem;
+        margin-bottom: 0.625rem;
+        box-shadow: var(--shadow-sm);
+        cursor: pointer;
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+        user-select: none;
+    }
+    .kanban-card:hover {
+        box-shadow: var(--shadow-md);
+        transform: translateY(-2px);
+        border-color: var(--gray-300);
+    }
+    .kanban-card:active { cursor: grabbing; }
+    .kanban-card.dragging { opacity: 0.4; transform: rotate(2deg); }
+
+    .kanban-card::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+    }
+    .kanban-card.priority-low::before { background-color: var(--success); }
+    .kanban-card.priority-medium::before { background-color: var(--warning); }
+    .kanban-card.priority-high::before { background-color: #f97316; }
+    .kanban-card.priority-critical::before { background-color: var(--danger); }
+
+    .kanban-card-title {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: var(--gray-900);
+        margin: 0.35rem 0 0.5rem;
+        display: block;
+        line-height: 1.4;
+    }
+
+    .kanban-card-meta {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+    }
+
+    .kanban-card-assigned {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--indigo), var(--indigo-dark));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.65rem;
+        font-weight: 700;
+        color: var(--white);
+        border: 2px solid var(--white);
+    }
+
+    .kanban-card-due {
+        margin-left: auto;
+        font-size: 0.75rem;
+        color: var(--slate);
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .kanban-empty {
+        text-align: center;
+        padding: 2rem 1rem;
+        color: var(--gray-400);
+        font-size: 0.85rem;
+    }
+    .kanban-empty i {
+        display: block;
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        opacity: 0.5;
+    }
+
+    .kanban-add-task {
+        margin: 0.5rem 0.75rem 0.75rem;
+        padding: 0.65rem;
+        background: var(--gray-100);
+        border: 2px dashed var(--gray-300);
+        border-radius: var(--radius);
+        color: var(--slate);
+        font-size: 0.85rem;
+        font-weight: 500;
+        text-align: center;
+        cursor: pointer;
+        transition: var(--transition);
+        text-decoration: none;
+        display: block;
+    }
+    .kanban-add-task:hover {
+        background: var(--gray-200);
+        border-color: var(--indigo);
+        color: var(--indigo);
+    }
+
+    .kanban-card a.stretched-link { z-index: 1; }
+
+    /* Mobile: colonnes empilées pleine largeur (doit rester à la fin) */
+    @media (max-width: 768px) {
+        .kanban-board {
+            flex-direction: column;
+            overflow-x: visible;
+        }
+        .kanban-column {
+            width: 100%;
+            max-width: none;
+            min-width: 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const csrfToken = document.querySelector('#csrf-form input[name=csrfmiddlewaretoken]').value;
+    let draggedCard = null;
+    let lastDragEnd = 0; // horodatage de fin de glisser (pour ignorer le clic suivant)
+
+    function setupDragEvents(card) {
+        card.addEventListener('dragstart', function(e) {
+            draggedCard = this;
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', this.dataset.taskId);
+        });
+        card.addEventListener('dragend', function() {
+            this.classList.remove('dragging');
+            updateEmptyStates();
+            draggedCard = null;
+            lastDragEnd = Date.now(); // un glisser ne doit pas ouvrir la tâche
+        });
+        // Clic sur toute la carte -> détail de la tâche
+        card.addEventListener('click', function(e) {
+            if (Date.now() - lastDragEnd < 400) {
+                e.preventDefault();
+                return; // on vient juste de déplacer la carte
+            }
+            if (window.getSelection && String(window.getSelection()).length) {
+                return; // texte sélectionné : ne pas naviguer
+            }
+            location.href = `/tasks/${this.dataset.taskId}/`;
+        });
+    }
+
+    document.querySelectorAll('.kanban-card').forEach(setupDragEvents);
+
+    document.querySelectorAll('.kanban-cards').forEach(column => {
+        column.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            const afterElement = getDragAfterElement(this, e.clientY);
+            const draggable = document.querySelector('.dragging');
+            if (!draggable) return;
+            if (afterElement == null) {
+                this.appendChild(draggable);
+            } else {
+                this.insertBefore(draggable, afterElement);
+            }
+        });
+        column.addEventListener('drop', function(e) {
+            e.preventDefault();
+            if (!draggedCard) return;
+            const newStatus = this.closest('.kanban-column').dataset.status;
+            const taskId = draggedCard.dataset.taskId;
+            updateTaskStatus(taskId, newStatus);
+        });
+    });
+
+    function getDragAfterElement(container, y) {
+        const els = [...container.querySelectorAll('.kanban-card:not(.dragging)')];
+        return els.reduce((closest, child) => {
+            const box = child.getBoundingClientRect();
+            const offset = y - box.top - box.height / 2;
+            if (offset < 0 && offset > closest.offset) {
+                return { offset, element: child };
+            }
+            return closest;
+        }, { offset: Number.NEGATIVE_INFINITY }).element;
+    }
+
+    async function updateTaskStatus(taskId, newStatus) {
+        try {
+            const response = await fetch(`/tasks/${taskId}/update-status/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': csrfToken,
+                },
+                body: `status=${newStatus}`,
+            });
+            const data = await response.json();
+            if (data.success) {
+                updateCounts();
+                showToast(`✅ Déplacé vers « ${data.new_status_display} »`, 'success');
+            } else {
+                showToast('❌ Erreur: ' + (data.error || 'inconnue'), 'danger');
+                location.reload();
+            }
+        } catch (err) {
+            console.error(err);
+            showToast('❌ Erreur réseau', 'danger');
+            location.reload();
+        }
+    }
+
+    function updateCounts() {
+        ['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE'].forEach(status => {
+            const col = document.getElementById('column-' + status);
+            const count = col ? col.querySelectorAll('.kanban-card').length : 0;
+            const el = document.getElementById('count-' + status.toLowerCase().replace('_', '_'));
+            if (el) el.textContent = count;
+        });
+        updateEmptyStates();
+    }
+
+    function updateEmptyStates() {
+        ['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE'].forEach(status => {
+            const col = document.getElementById('column-' + status);
+            const empty = document.getElementById('empty-' + status);
+            if (col && empty) {
+                const hasCards = col.querySelectorAll('.kanban-card').length > 0;
+                empty.style.display = hasCards ? 'none' : 'block';
+            }
+        });
+    }
+
+    function showToast(message, type) {
+        const toast = document.createElement('div');
+        toast.className = `alert alert-${type} position-fixed shadow-lg`;
+        toast.style.cssText = 'top: 90px; right: 20px; z-index: 9999; min-width: 280px; border-radius: 12px; animation: slideIn 0.3s ease;';
+        toast.innerHTML = `<div class="d-flex align-items-center"><span>${message}</span></div>`;
+        document.body.appendChild(toast);
+        setTimeout(() => {
+            toast.style.animation = 'slideOut 0.3s ease';
+            setTimeout(() => toast.remove(), 300);
+        }, 2500);
+    }
+
+    updateCounts();
+});
+</script>
+<style>
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    @keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+</style>
+{% endblock %}

@@ -1,0 +1,30 @@
+<div class="kanban-card priority-{{ task.priority|lower }}" data-task-id="{{ task.pk }}" draggable="true">
+    <div class="d-flex justify-content-between align-items-start">
+        <span class="priority-badge priority-{{ task.priority|lower }}" style="font-size: 0.65rem; padding: 0.15rem 0.5rem;">
+            {{ task.get_priority_display }}
+        </span>
+        {% if task.is_overdue %}
+        <i class="bi bi-exclamation-circle-fill text-danger" title="En retard"></i>
+        {% endif %}
+    </div>
+    <a href="{% url 'tasks:detail' task.pk %}" class="text-decoration-none">
+        <span class="kanban-card-title">{{ task.title }}</span>
+    </a>
+    <div class="kanban-card-meta">
+        {% if task.assigned_to %}
+        <div class="kanban-card-assigned" title="{{ task.assigned_to.get_full_name }}">
+            {{ task.assigned_to.first_name|slice:":1" }}{{ task.assigned_to.last_name|slice:":1" }}
+        </div>
+        {% else %}
+        <div class="kanban-card-assigned" style="background: var(--gray-300);" title="Non assigné">
+            <i class="bi bi-person" style="font-size: 0.7rem;"></i>
+        </div>
+        {% endif %}
+        <small class="text-muted" style="font-size: 0.72rem;">{{ task.project.name|truncatechars:18 }}</small>
+        {% if task.due_date %}
+        <span class="kanban-card-due">
+            <i class="bi bi-calendar3"></i>{{ task.due_date|date:"d/m" }}
+        </span>
+        {% endif %}
+    </div>
+</div>
